@@ -1,0 +1,1716 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWAPNEST — Discover. Connect. Exchange.</title>
+<meta name="description" content="Discover products, explore local listings and connect directly with sellers on SWAPNEST. Demo version hosted on GitHub Pages.">
+<meta name="theme-color" content="#101827">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --navy: #101827;
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --green: #16a34a;
+  --text: #182235;
+  --muted: #718096;
+  --bg: #f5f7fb;
+  --white: #ffffff;
+  --border: #e7ebf2;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button { cursor: pointer; }
+
+.container {
+  width: min(1200px, 92%);
+  margin: auto;
+}
+
+/* NAVBAR */
+
+header {
+  background: var(--navy);
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.navbar {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: white;
+}
+
+.logo {
+  width: 38px;
+  height: 38px;
+  background: var(--blue);
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+}
+
+.logo svg {
+  width: 25px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.nav-links a:hover {
+  color: white;
+}
+
+.nav-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  border: 0;
+  padding: 12px 18px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-blue {
+  background: var(--blue);
+  color: white;
+}
+
+.btn-outline {
+  border: 1px solid #475569;
+  background: transparent;
+  color: white;
+}
+
+/* HERO */
+
+.hero {
+  background:
+    radial-gradient(ellipse at 85% 30%, #263f77 0%, transparent 42%),
+    linear-gradient(120deg, #101827, #172b50);
+  color: white;
+  padding: 75px 0 85px;
+}
+
+.hero-content {
+  max-width: 720px;
+}
+
+.eyebrow {
+  display: inline-block;
+  background: #ffffff15;
+  border: 1px solid #ffffff30;
+  padding: 8px 13px;
+  border-radius: 30px;
+  font-size: 11px;
+  color: #bcd2ff;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-size: clamp(36px, 6vw, 61px);
+  line-height: 1.12;
+  letter-spacing: -2.5px;
+  margin-bottom: 18px;
+}
+
+.hero h1 span {
+  color: #60a5fa;
+}
+
+.hero p {
+  color: #b9c5d9;
+  line-height: 1.8;
+  max-width: 540px;
+  font-size: 15px;
+}
+
+.search-box {
+  background: white;
+  border-radius: 12px;
+  padding: 7px;
+  display: flex;
+  gap: 8px;
+  max-width: 620px;
+  margin-top: 30px;
+}
+
+.search-box input {
+  border: 0;
+  outline: 0;
+  padding: 13px;
+  min-width: 0;
+  flex: 1;
+  color: var(--text);
+}
+
+.search-box button {
+  border: 0;
+  background: var(--blue);
+  color: white;
+  padding: 0 23px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* MAIN */
+
+main {
+  padding: 55px 0;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.section-heading h2 {
+  font-size: 24px;
+  letter-spacing: -.7px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+/* CATEGORIES */
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 13px;
+  margin-bottom: 55px;
+}
+
+.category {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 20px 8px;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.category:hover,
+.category.active {
+  border-color: var(--blue);
+  background: var(--blue-light);
+  transform: translateY(-3px);
+}
+
+.category-icon {
+  font-size: 23px;
+  margin-bottom: 10px;
+  color: var(--blue);
+}
+
+.category h3 {
+  font-size: 12px;
+}
+
+/* PRODUCTS */
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 19px;
+}
+
+.product-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+  transition: .25s;
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px #172b5010;
+}
+
+.product-image {
+  height: 190px;
+  position: relative;
+  background: #e9eef6;
+  overflow: hidden;
+}
+
+.product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.condition {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: white;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.product-info {
+  padding: 16px;
+}
+
+.product-info h3 {
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.price {
+  color: var(--blue);
+  font-weight: 800;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.product-meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+  gap: 5px;
+  margin-bottom: 15px;
+}
+
+.view-btn {
+  background: var(--blue-light);
+  border: 0;
+  color: var(--blue);
+  font-weight: 700;
+  padding: 11px;
+  width: 100%;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.view-btn:hover {
+  background: var(--blue);
+  color: white;
+}
+
+.empty {
+  grid-column: 1 / -1;
+  background: white;
+  padding: 50px;
+  border-radius: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* SELL BANNER */
+
+.sell-banner {
+  margin-top: 60px;
+  padding: 36px;
+  background: var(--navy);
+  border-radius: 16px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.sell-banner h2 {
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+
+.sell-banner p {
+  color: #aebbd0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* FOOTER */
+
+footer {
+  background: #0c1422;
+  color: white;
+  padding: 35px 0;
+  margin-top: 60px;
+}
+
+.footer-inner {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+footer p {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+/* MODALS */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: #07111dcc;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+}
+
+.modal.show {
+  display: flex;
+}
+
+.modal-content {
+  background: white;
+  width: min(550px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 28px;
+  border-radius: 16px;
+  position: relative;
+}
+
+.close {
+  position: absolute;
+  top: 17px;
+  right: 18px;
+  border: 0;
+  background: #edf1f7;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+
+.modal-content h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: #fafbfe;
+  font-size: 13px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--blue);
+}
+
+.form-group textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* PRODUCT IMAGE DRAG & DROP */
+.image-upload {
+  border: 2px dashed #93b4f8;
+  border-radius: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  background: #f7faff;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.image-upload:hover,
+.image-upload:focus-visible,
+.image-upload.dragover {
+  border-color: var(--blue);
+  background: #eff6ff;
+  outline: none;
+}
+.image-upload.dragover {
+  transform: scale(1.01);
+}
+#imageUploadPrompt {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+.upload-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #dbeafe;
+  color: var(--blue);
+  font-size: 28px;
+  font-weight: 500;
+}
+#imageUploadPrompt span,
+#imageUploadPrompt small,
+#imagePreviewName {
+  color: var(--muted);
+  font-size: 12px;
+}
+#imagePreviewWrap {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+#imagePreview {
+  display: block;
+  max-width: 100%;
+  max-height: 210px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+.remove-image-btn {
+  border: 0;
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.dashboard-content {
+  width: min(720px, 100%);
+}
+.dashboard-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: -10px 0 18px;
+}
+.my-listings-grid {
+  display: grid;
+  gap: 12px;
+}
+.my-listing-item {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px;
+}
+.my-listing-item img {
+  width: 92px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #e9eef6;
+}
+.my-listing-copy {
+  min-width: 0;
+}
+.my-listing-copy h3 {
+  font-size: 13px;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.my-listing-copy p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+.my-listing-actions {
+  display: flex;
+  gap: 7px;
+  flex-direction: column;
+}
+.my-listing-actions button {
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 11px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.edit-listing-btn {
+  background: var(--blue-light);
+  color: var(--blue);
+}
+.delete-listing-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+.no-my-listings {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.dashboard-add-btn {
+  margin-top: 18px;
+}
+
+/* ACCOUNT / LOGIN */
+.account-actions { display:flex; align-items:center; gap:8px; }
+.account-name { color:#cbd5e1; font-size:12px; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.auth-note { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:11px 12px; border-radius:8px; font-size:11px; line-height:1.6; margin-bottom:16px; }
+.auth-switch { margin-top:16px; color:var(--muted); font-size:12px; text-align:center; }
+.auth-switch button { border:0; background:none; color:var(--blue); font-weight:700; }
+
+@media(max-width:550px) {
+  .my-listing-item {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .my-listing-item img {
+    width: 72px;
+    height: 68px;
+  }
+  .my-listing-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+.details-image {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 17px;
+}
+
+.contact-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.contact-actions a {
+  flex: 1;
+  text-align: center;
+  padding: 13px 8px;
+  text-decoration: none;
+  color: white;
+  background: var(--green);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.contact-actions a.call {
+  background: var(--blue);
+}
+
+.contact-actions a.disabled {
+  background: #94a3b8;
+  pointer-events: none;
+}
+
+@media(max-width:900px) {
+  .products { grid-template-columns: repeat(2, 1fr); }
+  .categories { grid-template-columns: repeat(3, 1fr); }
+  .nav-links { display: none; }
+}
+
+@media(max-width:550px) {
+  .navbar { min-height: 65px; }
+  .brand { font-size: 19px; }
+  .nav-actions .btn { padding: 10px; font-size: 11px; }
+  .hero { padding: 55px 0; }
+  .search-box { flex-wrap: wrap; }
+  .search-box input { flex-basis: 100%; }
+  .search-box button { width: 100%; padding: 13px; }
+  .categories { gap: 8px; }
+  .category { padding: 16px 5px; }
+  .products { gap: 10px; }
+  .product-image { height: 135px; }
+  .product-info { padding: 11px; }
+  .product-info h3 { font-size: 12px; }
+  .price { font-size: 16px; }
+  .sell-banner { flex-direction: column; align-items: start; padding: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container navbar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="white" stroke-width="2.3"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8h13l-3-3"/>
+          <path d="M20 16H7l3 3"/>
+          <path d="M17 8l3 3"/>
+          <path d="M7 16l-3-3"/>
+        </svg>
+      </div>
+      SWAPNEST
+    </div>
+
+    <nav class="nav-links">
+      <a href="#">Home</a>
+      <a href="#categories">Categories</a>
+      <a href="#listings">Explore</a>
+    </nav>
+
+    <div class="nav-actions account-actions">
+      <span class="account-name" id="accountName" hidden></span>
+      <button class="btn btn-outline" id="loginNavBtn" onclick="openAuth('login')">
+        Login
+      </button>
+      <button class="btn btn-outline" id="logoutNavBtn" onclick="logoutUser()" hidden>
+        Logout
+      </button>
+      <button class="btn btn-outline" onclick="openMyListings()">
+        My Listings
+      </button>
+      <button class="btn btn-blue" onclick="openSell()">
+        + Sell Item
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-content">
+    <div class="eyebrow">YOUR LOCAL MARKETPLACE</div>
+
+    <h1>
+      Discover. <span>Connect.</span><br>
+      Exchange.
+    </h1>
+
+    <p>
+      Find amazing products around you.
+      Connect directly with sellers and discover
+      opportunities in your local community.
+    </p>
+
+    <div class="search-box">
+      <input id="searchInput"
+        type="search"
+        placeholder="What are you looking for?">
+
+      <button onclick="searchProducts()">Search</button>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+
+  <section id="categories">
+    <div class="section-heading">
+      <div>
+        <h2>Explore Categories</h2>
+        <p>Discover products across different categories.</p>
+      </div>
+    </div>
+
+    <div class="categories">
+      <div class="category active" data-category="All">
+        <div class="category-icon">◈</div>
+        <h3>All Items</h3>
+      </div>
+
+      <div class="category" data-category="Electronics">
+        <div class="category-icon">▣</div>
+        <h3>Electronics</h3>
+      </div>
+
+      <div class="category" data-category="Vehicles">
+        <div class="category-icon">◇</div>
+        <h3>Vehicles</h3>
+      </div>
+
+      <div class="category" data-category="Fashion">
+        <div class="category-icon">◉</div>
+        <h3>Fashion</h3>
+      </div>
+
+      <div class="category" data-category="Furniture">
+        <div class="category-icon">▤</div>
+        <h3>Furniture</h3>
+      </div>
+
+      <div class="category" data-category="Books">
+        <div class="category-icon">▥</div>
+        <h3>Books</h3>
+      </div>
+    </div>
+  </section>
+
+  <section id="listings">
+    <div class="section-heading">
+      <div>
+        <h2>Latest Listings</h2>
+        <p>Explore recently added products.</p>
+      </div>
+    </div>
+
+    <div class="products" id="productGrid"></div>
+  </section>
+
+  <section class="sell-banner">
+    <div>
+      <h2>Have something to sell?</h2>
+      <p>List your product on SWAPNEST and connect with interested buyers.</p>
+    </div>
+    <button class="btn btn-blue" onclick="openSell()">
+      Start Selling →
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div>
+      <div class="brand">SWAPNEST</div>
+      <p>Discover. Connect. Exchange.</p>
+    </div>
+
+    <div>
+      <p>© 2026 SWAPNEST. All rights reserved.</p>
+      <p>A smarter local marketplace.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ACCOUNT LOGIN / REGISTRATION MODAL -->
+<div class="modal" id="authModal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal('authModal')">×</button>
+    <h2 id="authHeading">Welcome back</h2>
+    <div class="auth-note">
+      Prototype only: accounts are saved in this browser. Do not use a real password or personal email.
+      This is not secure production authentication and does not create an online account.
+    </div>
+    <form id="authForm">
+      <div class="form-group" id="authNameGroup" hidden>
+        <label>Your Name</label>
+        <input name="name" maxlength="60" autocomplete="name" placeholder="Enter your name">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="demo@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input name="password" type="password" required minlength="8" maxlength="100" autocomplete="current-password" placeholder="At least 8 characters">
+      </div>
+      <div class="form-group" id="authConfirmGroup" hidden>
+        <label>Confirm Password</label>
+        <input name="confirmPassword" type="password" minlength="8" maxlength="100" autocomplete="new-password" placeholder="Enter password again">
+      </div>
+      <button class="submit-btn" id="authSubmitBtn" type="submit">Login</button>
+    </form>
+    <p class="auth-switch" id="authSwitchText">New to SWAPNEST?
+      <button type="button" onclick="openAuth('register')">Create an account</button>
+    </p>
+  </div>
+</div>
+
+<!-- SELL PRODUCT MODAL -->
+
+<div class="modal" id="sellModal">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal('sellModal')">×</button>
+
+    <h2>List Your Product</h2>
+
+    <form id="sellForm">
+
+      <div class="form-group">
+        <label>Product Name</label>
+        <input name="title" required maxlength="80"
+          placeholder="Enter product name">
+      </div>
+
+      <div class="form-group">
+        <label>Price (INR)</label>
+        <input name="price" type="number" required min="1"
+          placeholder="Enter price">
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category" required>
+          <option value="">Select category</option>
+          <option>Electronics</option>
+          <option>Vehicles</option>
+          <option>Fashion</option>
+          <option>Furniture</option>
+          <option>Books</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Product Condition</label>
+        <select name="condition" required>
+          <option>New</option>
+          <option>Like New</option>
+          <option>Good</option>
+          <option>Used</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Location</label>
+        <input name="location" required maxlength="80"
+          placeholder="City or area">
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" required maxlength="1000"
+          placeholder="Describe your product..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Product Image (optional)</label>
+        <div class="image-upload" id="imageDropArea" role="button" tabindex="0"
+          aria-label="Choose or drop a product image">
+          <input id="productImageInput" type="file"
+            accept="image/jpeg,image/png,image/webp" hidden>
+          <div id="imageUploadPrompt">
+            <div class="upload-icon">＋</div>
+            <strong>Drag &amp; drop your product image</strong>
+            <span>or click to browse your computer</span>
+            <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+          </div>
+          <div id="imagePreviewWrap" hidden>
+            <img id="imagePreview" alt="Selected product preview">
+            <span id="imagePreviewName"></span>
+            <button type="button" id="removeImageBtn" class="remove-image-btn">
+              Remove image
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Seller Name</label>
+        <input name="seller" required maxlength="60"
+          placeholder="Your name">
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number (with country code)</label>
+        <input name="phone" type="tel"
+          placeholder="+91XXXXXXXXXX"
+          pattern="\+?[0-9 ]{10,16}">
+      </div>
+
+      <button class="submit-btn" type="submit">
+        Publish Listing
+      </button>
+
+      <p style="font-size:11px;color:#718096;margin-top:12px;line-height:1.6">
+        Demo only: your listing and contact details are stored in this
+        browser. Don't enter real personal contact information in this
+        prototype.
+      </p>
+
+    </form>
+  </div>
+</div>
+
+<!-- MY LISTINGS DASHBOARD -->
+<div class="modal" id="myListingsModal">
+  <div class="modal-content dashboard-content">
+    <button class="close" onclick="closeModal('myListingsModal')">×</button>
+    <h2>My Listings</h2>
+    <p class="dashboard-subtitle">Manage the products you have published on this browser.</p>
+    <div id="myListingsGrid" class="my-listings-grid"></div>
+    <button class="submit-btn dashboard-add-btn" type="button"
+      onclick="closeModal('myListingsModal'); openSell();">
+      + Add Another Listing
+    </button>
+  </div>
+</div>
+
+<!-- PRODUCT DETAILS MODAL -->
+
+<div class="modal" id="detailsModal">
+  <div class="modal-content" id="detailsContent">
+    <button class="close" onclick="closeModal('detailsModal')">×</button>
+  </div>
+</div>
+
+<script>
+
+// DEMO PRODUCT DATABASE
+
+const defaultProducts = [];
+
+function loadProducts() {
+  try {
+    const saved = localStorage.getItem("swapnest_products");
+    return saved ? JSON.parse(saved) : defaultProducts;
+  } catch {
+    return defaultProducts;
+  }
+}
+
+let products = loadProducts();
+let activeCategory = "All";
+
+const USERS_KEY = "swapnest_demo_users";
+const SESSION_KEY = "swapnest_demo_current_user";
+let currentUser = loadCurrentUser();
+let authMode = "login";
+
+function loadUsers() {
+  try {
+    const value = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadCurrentUser() {
+  try {
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (!session || typeof session.id !== "string") return null;
+    return loadUsers().find(user => user.id === session.id) || null;
+  } catch {
+    return null;
+  }
+}
+
+async function hashPassword(password) {
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error("Secure browser hashing is unavailable. Open this demo using VS Code Live Server or localhost.");
+  }
+  const bytes = new TextEncoder().encode(password);
+  const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function updateAuthUI() {
+  const loginButton = document.getElementById("loginNavBtn");
+  const logoutButton = document.getElementById("logoutNavBtn");
+  const nameLabel = document.getElementById("accountName");
+  loginButton.hidden = Boolean(currentUser);
+  logoutButton.hidden = !currentUser;
+  nameLabel.hidden = !currentUser;
+  nameLabel.textContent = currentUser ? `Hi, ${currentUser.name}` : "";
+}
+
+function openAuth(mode = "login") {
+  authMode = mode;
+  const isRegister = mode === "register";
+  document.getElementById("authHeading").textContent = isRegister ? "Create your account" : "Welcome back";
+  document.getElementById("authNameGroup").hidden = !isRegister;
+  document.getElementById("authConfirmGroup").hidden = !isRegister;
+  document.querySelector('#authForm [name="name"]').required = isRegister;
+  document.querySelector('#authForm [name="confirmPassword"]').required = isRegister;
+  document.querySelector('#authForm [name="password"]').autocomplete = isRegister ? "new-password" : "current-password";
+  document.getElementById("authSubmitBtn").textContent = isRegister ? "Create Account" : "Login";
+  document.getElementById("authSwitchText").innerHTML = isRegister
+    ? 'Already have an account? <button type="button" onclick="openAuth(\'login\')">Login</button>'
+    : 'New to SWAPNEST? <button type="button" onclick="openAuth(\'register\')">Create an account</button>';
+  document.getElementById("authForm").reset();
+  document.getElementById("authModal").classList.add("show");
+}
+
+function logoutUser() {
+  currentUser = null;
+  localStorage.removeItem(SESSION_KEY);
+  updateAuthUI();
+  alert("You have been logged out of this browser demo.");
+}
+
+document.getElementById("authForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const form = new FormData(this);
+  const email = String(form.get("email") || "").trim().toLowerCase();
+  const password = String(form.get("password") || "");
+  const users = loadUsers();
+
+  try {
+    const passwordHash = await hashPassword(password);
+    if (authMode === "register") {
+      const name = String(form.get("name") || "").trim();
+      const confirmPassword = String(form.get("confirmPassword") || "");
+      if (!name) return alert("Enter your name.");
+      if (password.length < 8) return alert("Use at least 8 characters for the demo password.");
+      if (password !== confirmPassword) return alert("Passwords do not match.");
+      if (users.some(user => user.email === email)) return alert("An account with this email already exists.");
+
+      const user = { id: `user-${Date.now()}`, name, email, passwordHash };
+      users.push(user);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+
+      // Preserve listings from the earlier single-user prototype for its first account.
+      if (users.length === 1) {
+        products = products.map(product =>
+          product.ownerId === "local-user" ? { ...product, ownerId: user.id } : product
+        );
+        localStorage.setItem("swapnest_products", JSON.stringify(products));
+      }
+      currentUser = user;
+    } else {
+      const user = users.find(item => item.email === email && item.passwordHash === passwordHash);
+      if (!user) return alert("Incorrect email or password.");
+      currentUser = user;
+    }
+
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id }));
+    updateAuthUI();
+    closeModal("authModal");
+    alert(authMode === "register" ? "Your demo account has been created!" : "Login successful!");
+  } catch (error) {
+    alert(error.message || "Could not complete account action. Please try again.");
+  }
+});
+
+function requireLogin() {
+  if (currentUser) return true;
+  alert("Please login or create an account first.");
+  openAuth("login");
+  return false;
+}
+
+// Older prototype listings used timestamp IDs. Keep those visible in My Listings.
+products.forEach(product => {
+  if (!product.ownerId && Number(product.id) > 6) {
+    product.ownerId = "local-user";
+  }
+});
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function safeImage(url) {
+  const value = String(url || "");
+
+  // Allow only the image data URLs created by the upload/compression code.
+  if (/^data:image[/]jpeg;base64,[a-z0-9+/]+=*$/i.test(value)) {
+    return value;
+  }
+
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function phoneDigits(phone) {
+  return String(phone || "").replace(/\D/g, "");
+}
+
+function renderProducts(list = products) {
+
+  const grid = document.getElementById("productGrid");
+
+  if (!list.length) {
+    grid.innerHTML =
+      '<div class="empty">No products found. Try another search.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(product => `
+    <article class="product-card">
+
+      <div class="product-image">
+        <img
+          src="${escapeHTML(safeImage(product.image) || "https://placehold.co/600x400?text=SWAPNEST")}"
+          alt="${escapeHTML(product.title)}"
+          loading="lazy"
+          onerror="this.src='https://placehold.co/600x400?text=SWAPNEST'">
+
+        <span class="condition">
+          ${escapeHTML(product.condition)}
+        </span>
+      </div>
+
+      <div class="product-info">
+        <h3>${escapeHTML(product.title)}</h3>
+
+        <div class="price">
+          ₹${Number(product.price).toLocaleString("en-IN")}
+        </div>
+
+        <div class="product-meta">
+          <span>${escapeHTML(product.location)}</span>
+          <span>${escapeHTML(product.category)}</span>
+        </div>
+
+        <button class="view-btn"
+          onclick="showDetails(${Number(product.id)})">
+          View Details →
+        </button>
+      </div>
+
+    </article>
+  `).join("");
+}
+
+// SEARCH
+
+function searchProducts() {
+  const query = document.getElementById("searchInput")
+    .value.toLowerCase().trim();
+
+  const filtered = products.filter(product => {
+    const matchesCategory =
+      activeCategory === "All" ||
+      product.category === activeCategory;
+
+    const searchable =
+      `${product.title} ${product.category} ${product.location} ${product.description}`
+      .toLowerCase();
+
+    return matchesCategory && searchable.includes(query);
+  });
+
+  renderProducts(filtered);
+}
+
+document.getElementById("searchInput")
+  .addEventListener("input", searchProducts);
+
+// CATEGORY FILTER
+
+document.querySelectorAll(".category").forEach(category => {
+
+  category.addEventListener("click", () => {
+
+    document.querySelectorAll(".category")
+      .forEach(item => item.classList.remove("active"));
+
+    category.classList.add("active");
+
+    activeCategory = category.dataset.category;
+
+    searchProducts();
+  });
+
+});
+
+// SELL MODAL
+
+function openSell() {
+  if (!requireLogin()) return;
+  if (editingProductId === null) {
+    const heading = document.querySelector("#sellModal .modal-content h2");
+    const submitButton = document.querySelector("#sellForm .submit-btn");
+    heading.textContent = "List Your Product";
+    submitButton.textContent = "Publish Listing";
+  }
+  document.getElementById("sellModal").classList.add("show");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+
+  // Closing the sell form cancels any unfinished edit and clears its fields.
+  if (id === "sellModal") {
+    document.getElementById("sellForm").reset();
+    resetProductImage();
+    editingProductId = null;
+    document.querySelector("#sellModal .modal-content h2").textContent = "List Your Product";
+    document.querySelector("#sellForm .submit-btn").textContent = "Publish Listing";
+  }
+}
+
+// MY LISTINGS DASHBOARD
+function openMyListings() {
+  if (!requireLogin()) return;
+  renderMyListings();
+  document.getElementById("myListingsModal").classList.add("show");
+}
+
+function renderMyListings() {
+  const grid = document.getElementById("myListingsGrid");
+  const myListings = products.filter(product => currentUser && product.ownerId === currentUser.id);
+
+  if (!myListings.length) {
+    grid.innerHTML = `
+      <div class="no-my-listings">
+        <strong>You haven't published any listings yet.</strong><br>
+        Your products will appear here after you publish them.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = myListings.map(product => `
+    <article class="my-listing-item">
+      <img
+        src="${escapeHTML(safeImage(product.image) || "https://placehold.co/300x220?text=SWAPNEST")}"
+        alt="${escapeHTML(product.title)}"
+        onerror="this.src='https://placehold.co/300x220?text=SWAPNEST'">
+      <div class="my-listing-copy">
+        <h3>${escapeHTML(product.title)}</h3>
+        <p>₹${Number(product.price).toLocaleString("en-IN")} · ${escapeHTML(product.condition)}</p>
+        <p>${escapeHTML(product.location)} · ${escapeHTML(product.category)}</p>
+      </div>
+      <div class="my-listing-actions">
+        <button class="edit-listing-btn" onclick="editListing(${Number(product.id)})">Edit</button>
+        <button class="delete-listing-btn" onclick="deleteListing(${Number(product.id)})">Delete</button>
+      </div>
+    </article>
+  `).join("");
+}
+
+function editListing(id) {
+  const product = products.find(item =>
+    item.id === id && currentUser && item.ownerId === currentUser.id
+  );
+  if (!product) {
+    alert("This listing could not be found.");
+    return;
+  }
+
+  editingProductId = id;
+  const form = document.getElementById("sellForm");
+  form.elements.title.value = product.title || "";
+  form.elements.price.value = product.price || "";
+  form.elements.category.value = product.category || "";
+  form.elements.condition.value = product.condition || "New";
+  form.elements.location.value = product.location || "";
+  form.elements.description.value = product.description || "";
+  form.elements.seller.value = product.seller || "";
+  form.elements.phone.value = product.phone || "";
+
+  resetProductImage();
+  editingExistingImage = product.image || "";
+
+  if (editingExistingImage) {
+    imagePreview.src = safeImage(editingExistingImage) || "https://placehold.co/600x400?text=SWAPNEST";
+    imagePreviewName.textContent = "Current product image (choose another to replace it)";
+    imageUploadPrompt.hidden = true;
+    imagePreviewWrap.hidden = false;
+  }
+
+  document.querySelector("#sellModal .modal-content h2").textContent = "Edit Your Listing";
+  document.querySelector("#sellForm .submit-btn").textContent = "Save Changes";
+
+  closeModal("myListingsModal");
+  openSell();
+}
+
+function deleteListing(id) {
+  const product = products.find(item =>
+    item.id === id && currentUser && item.ownerId === currentUser.id
+  );
+  if (!product) return;
+
+  if (!confirm(`Delete "${product.title}" from your listings?`)) return;
+
+  const previousProducts = products;
+  products = products.filter(item => item.id !== id);
+
+  try {
+    localStorage.setItem("swapnest_products", JSON.stringify(products));
+  } catch {
+    products = previousProducts;
+    alert("Could not update browser storage. Please try again.");
+    return;
+  }
+
+  renderProducts();
+  renderMyListings();
+}
+
+// PRODUCT IMAGE PICKER + DRAG & DROP
+
+let selectedImageData = "";
+let editingExistingImage = "";
+let editingProductId = null;
+
+const imageDropArea = document.getElementById("imageDropArea");
+const productImageInput = document.getElementById("productImageInput");
+const imageUploadPrompt = document.getElementById("imageUploadPrompt");
+const imagePreviewWrap = document.getElementById("imagePreviewWrap");
+const imagePreview = document.getElementById("imagePreview");
+const imagePreviewName = document.getElementById("imagePreviewName");
+const removeImageBtn = document.getElementById("removeImageBtn");
+
+function resetProductImage() {
+  selectedImageData = "";
+  editingExistingImage = "";
+  productImageInput.value = "";
+  imagePreview.src = "";
+  imagePreviewWrap.hidden = true;
+  imageUploadPrompt.hidden = false;
+  imagePreviewName.textContent = "";
+}
+
+function processProductImage(file) {
+  if (!file) return;
+
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(file.type)) {
+    alert("Please choose a JPG, PNG or WEBP image.");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Please choose an image smaller than 5 MB.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const sourceImage = new Image();
+
+    sourceImage.onload = () => {
+      // Resize and compress the image so the demo uses less browser storage.
+      const maxDimension = 900;
+      const scale = Math.min(
+        1,
+        maxDimension / Math.max(sourceImage.width, sourceImage.height)
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(sourceImage.width * scale));
+      canvas.height = Math.max(1, Math.round(sourceImage.height * scale));
+
+      const context = canvas.getContext("2d");
+      context.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
+
+      selectedImageData = canvas.toDataURL("image/jpeg", 0.68);
+
+      imagePreview.src = selectedImageData;
+      imagePreviewName.textContent = file.name;
+      imageUploadPrompt.hidden = true;
+      imagePreviewWrap.hidden = false;
+    };
+
+    sourceImage.onerror = () => {
+      alert("This image could not be opened. Please choose another image.");
+    };
+
+    sourceImage.src = reader.result;
+  };
+
+  reader.onerror = () => {
+    alert("The image could not be read. Please try again.");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+imageDropArea.addEventListener("click", (event) => {
+  if (event.target.closest("#removeImageBtn")) return;
+  productImageInput.click();
+});
+
+imageDropArea.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    productImageInput.click();
+  }
+});
+
+productImageInput.addEventListener("change", () => {
+  processProductImage(productImageInput.files[0]);
+});
+
+["dragenter", "dragover"].forEach(eventName => {
+  imageDropArea.addEventListener(eventName, event => {
+    event.preventDefault();
+    event.stopPropagation();
+    imageDropArea.classList.add("dragover");
+  });
+});
+
+["dragleave", "dragend"].forEach(eventName => {
+  imageDropArea.addEventListener(eventName, event => {
+    event.preventDefault();
+    imageDropArea.classList.remove("dragover");
+  });
+});
+
+imageDropArea.addEventListener("drop", event => {
+  event.preventDefault();
+  event.stopPropagation();
+  imageDropArea.classList.remove("dragover");
+
+  const file = event.dataTransfer.files[0];
+  processProductImage(file);
+});
+
+removeImageBtn.addEventListener("click", event => {
+  event.stopPropagation();
+  resetProductImage();
+});
+
+// CREATE PRODUCT
+
+document.getElementById("sellForm")
+  .addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const form = new FormData(this);
+
+    const phone = String(form.get("phone") || "").trim();
+
+    if (phone && !/^\+?[0-9 ]{10,16}$/.test(phone)) {
+      alert("Enter a valid phone number or leave it blank.");
+      return;
+    }
+
+    const existingProduct = editingProductId === null
+      ? null
+      : products.find(item => item.id === editingProductId && currentUser && item.ownerId === currentUser.id);
+
+    if (editingProductId !== null && !existingProduct) {
+      alert("This listing could not be found. Please reopen My Listings.");
+      return;
+    }
+
+    const product = {
+      id: existingProduct ? existingProduct.id : Date.now(),
+      ownerId: currentUser.id,
+      title: form.get("title"),
+      price: Number(form.get("price")),
+      category: form.get("category"),
+      condition: form.get("condition"),
+      location: form.get("location"),
+      description: form.get("description"),
+      seller: form.get("seller"),
+      phone: phone,
+      image: selectedImageData || editingExistingImage || "https://placehold.co/600x400?text=SWAPNEST"
+    };
+
+    if (!Number.isFinite(product.price) || product.price <= 0) {
+      alert("Enter a valid price.");
+      return;
+    }
+
+    const previousProducts = products;
+    if (existingProduct) {
+      products = products.map(item => item.id === product.id ? product : item);
+    } else {
+      products.unshift(product);
+    }
+
+    try {
+      localStorage.setItem("swapnest_products", JSON.stringify(products));
+    } catch {
+      products = previousProducts;
+      alert("Browser storage is full. Listing could not be saved.");
+      return;
+    }
+
+    this.reset();
+    resetProductImage();
+    editingProductId = null;
+    document.querySelector("#sellModal .modal-content h2").textContent = "List Your Product";
+    document.querySelector("#sellForm .submit-btn").textContent = "Publish Listing";
+
+    closeModal("sellModal");
+
+    activeCategory = "All";
+    document.querySelectorAll(".category")
+      .forEach(item => item.classList.remove("active"));
+    document.querySelector('[data-category="All"]')
+      .classList.add("active");
+
+    document.getElementById("searchInput").value = "";
+
+    renderProducts();
+    renderMyListings();
+
+    window.scrollTo({ top: 650, behavior: "smooth" });
+
+    alert(existingProduct ? "Your listing has been updated!" : "Your demo listing has been published!");
+});
+
+// PRODUCT DETAILS
+
+function showDetails(id) {
+
+  const product = products.find(item => item.id === id);
+
+  if (!product) return;
+
+  const number = phoneDigits(product.phone);
+
+  const callLink = number
+    ? `tel:+${number}`
+    : "#";
+
+  const whatsappLink = number
+    ? `https://wa.me/${number}`
+    : "#";
+
+  const content = document.getElementById("detailsContent");
+
+  content.innerHTML = `
+    <button class="close"
+      onclick="closeModal('detailsModal')">×</button>
+
+    <img class="details-image"
+      src="${escapeHTML(safeImage(product.image) || "https://placehold.co/600x400?text=SWAPNEST")}"
+      alt="${escapeHTML(product.title)}"
+      onerror="this.src='https://placehold.co/600x400?text=SWAPNEST'">
+
+    <div class="condition" style="position:static;display:inline-block">
+      ${escapeHTML(product.condition)}
+    </div>
+
+    <h2 style="margin-top:15px">
+      ${escapeHTML(product.title)}
+    </h2>
+
+    <div class="price">
+      ₹${Number(product.price).toLocaleString("en-IN")}
+    </div>
+
+    <p style="font-size:13px;line-height:1.8;color:#64748b">
+      ${escapeHTML(product.description)}
+    </p>
+
+    <hr style="border:0;border-top:1px solid #e7ebf2;margin:18px 0">
+
+    <p style="font-size:13px;margin-bottom:10px">
+      <strong>Seller:</strong> ${escapeHTML(product.seller)}
+    </p>
+
+    <p style="font-size:13px;margin-bottom:10px">
+      <strong>Location:</strong> ${escapeHTML(product.location)}
+    </p>
+
+    <p style="font-size:13px;margin-bottom:10px">
+      <strong>Category:</strong> ${escapeHTML(product.category)}
+    </p>
+
+    <div class="contact-actions">
+
+      <a class="call ${number ? "" : "disabled"}"
+        href="${callLink}">
+        Call Seller
+      </a>
+
+      <a class="${number ? "" : "disabled"}"
+        href="${whatsappLink}"
+        target="_blank"
+        rel="noopener noreferrer">
+        WhatsApp
+      </a>
+
+    </div>
+
+    ${number ? "" :
+      '<p style="font-size:11px;color:#718096;margin-top:12px">This seller has not provided contact information.</p>'}
+  `;
+
+  document.getElementById("detailsModal").classList.add("show");
+}
+
+// INITIALIZE WEBSITE
+
+updateAuthUI();
+renderProducts();
+
+</script>
+
+</body>
+</html>
