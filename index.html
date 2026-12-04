@@ -1,12 +1,31 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SWAPNEST — Discover. Connect. Exchange.</title>
-<meta name="description" content="Discover products, explore local listings and connect directly with sellers on SWAPNEST. Demo version hosted on GitHub Pages.">
+<meta name="description" content="SWAPNEST is a local marketplace to discover products, explore nearby listings, and connect directly with sellers.">
+<link rel="canonical" href="https://hemanshudhiwar-droid.github.io/swapnest/">
 <meta name="theme-color" content="#101827">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SWAPNEST">
+<meta property="og:title" content="SWAPNEST — Discover. Connect. Exchange.">
+<meta property="og:description" content="Discover products, explore local listings, and connect directly with sellers on SWAPNEST.">
+<meta property="og:url" content="https://hemanshudhiwar-droid.github.io/swapnest/">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "SWAPNEST",
+  "alternateName": "Swapnest Marketplace",
+  "url": "https://hemanshudhiwar-droid.github.io/swapnest/",
+  "description": "Discover products, explore local listings, and connect directly with sellers on SWAPNEST."
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -46,8 +65,6 @@ button { cursor: pointer; }
   margin: auto;
 }
 
-/* NAVBAR */
-
 header {
   background: var(--navy);
   color: white;
@@ -72,6 +89,7 @@ header {
   font-weight: 800;
   letter-spacing: -1px;
   color: white;
+  text-decoration: none;
 }
 
 .logo {
@@ -131,8 +149,6 @@ header {
   background: transparent;
   color: white;
 }
-
-/* HERO */
 
 .hero {
   background:
@@ -203,8 +219,6 @@ header {
   font-weight: 600;
 }
 
-/* MAIN */
-
 main {
   padding: 55px 0;
 }
@@ -227,8 +241,6 @@ main {
   font-size: 12px;
   margin-top: 7px;
 }
-
-/* CATEGORIES */
 
 .categories {
   display: grid;
@@ -263,8 +275,6 @@ main {
 .category h3 {
   font-size: 12px;
 }
-
-/* PRODUCTS */
 
 .products {
   display: grid;
@@ -359,8 +369,6 @@ main {
   color: var(--muted);
 }
 
-/* SELL BANNER */
-
 .sell-banner {
   margin-top: 60px;
   padding: 36px;
@@ -384,8 +392,6 @@ main {
   line-height: 1.7;
 }
 
-/* FOOTER */
-
 footer {
   background: #0c1422;
   color: white;
@@ -405,8 +411,6 @@ footer p {
   font-size: 12px;
   margin-top: 12px;
 }
-
-/* MODALS */
 
 .modal {
   position: fixed;
@@ -484,7 +488,6 @@ footer p {
   resize: vertical;
 }
 
-/* PRODUCT IMAGE DRAG & DROP */
 .image-upload {
   border: 2px dashed #93b4f8;
   border-radius: 12px;
@@ -634,10 +637,9 @@ footer p {
   margin-top: 18px;
 }
 
-/* ACCOUNT / LOGIN */
 .account-actions { display:flex; align-items:center; gap:8px; }
 .account-name { color:#cbd5e1; font-size:12px; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.auth-note { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:11px 12px; border-radius:8px; font-size:11px; line-height:1.6; margin-bottom:16px; }
+.auth-note { background:var(--blue-light); border:1px solid #bfdbfe; color:#1e40af; padding:11px 12px; border-radius:8px; font-size:11px; line-height:1.6; margin-bottom:16px; }
 .auth-switch { margin-top:16px; color:var(--muted); font-size:12px; text-align:center; }
 .auth-switch button { border:0; background:none; color:var(--blue); font-weight:700; }
 
@@ -721,7 +723,7 @@ footer p {
 
 <header>
   <div class="container navbar">
-    <div class="brand">
+    <a href="#" class="brand">
       <div class="logo">
         <svg viewBox="0 0 24 24" fill="none"
           stroke="white" stroke-width="2.3"
@@ -733,7 +735,7 @@ footer p {
         </svg>
       </div>
       SWAPNEST
-    </div>
+    </a>
 
     <nav class="nav-links">
       <a href="#">Home</a>
@@ -769,7 +771,7 @@ footer p {
     </h1>
 
     <p>
-      Find amazing products around you.
+      Find great products around you.
       Connect directly with sellers and discover
       opportunities in your local community.
     </p>
@@ -777,7 +779,8 @@ footer p {
     <div class="search-box">
       <input id="searchInput"
         type="search"
-        placeholder="What are you looking for?">
+        placeholder="What are you looking for?"
+        aria-label="Search products">
 
       <button onclick="searchProducts()">Search</button>
     </div>
@@ -795,32 +798,32 @@ footer p {
     </div>
 
     <div class="categories">
-      <div class="category active" data-category="All">
+      <div class="category active" data-category="All" role="button" tabindex="0">
         <div class="category-icon">◈</div>
         <h3>All Items</h3>
       </div>
 
-      <div class="category" data-category="Electronics">
+      <div class="category" data-category="Electronics" role="button" tabindex="0">
         <div class="category-icon">▣</div>
         <h3>Electronics</h3>
       </div>
 
-      <div class="category" data-category="Vehicles">
+      <div class="category" data-category="Vehicles" role="button" tabindex="0">
         <div class="category-icon">◇</div>
         <h3>Vehicles</h3>
       </div>
 
-      <div class="category" data-category="Fashion">
+      <div class="category" data-category="Fashion" role="button" tabindex="0">
         <div class="category-icon">◉</div>
         <h3>Fashion</h3>
       </div>
 
-      <div class="category" data-category="Furniture">
+      <div class="category" data-category="Furniture" role="button" tabindex="0">
         <div class="category-icon">▤</div>
         <h3>Furniture</h3>
       </div>
 
-      <div class="category" data-category="Books">
+      <div class="category" data-category="Books" role="button" tabindex="0">
         <div class="category-icon">▥</div>
         <h3>Books</h3>
       </div>
@@ -864,14 +867,12 @@ footer p {
   </div>
 </footer>
 
-<!-- ACCOUNT LOGIN / REGISTRATION MODAL -->
 <div class="modal" id="authModal">
   <div class="modal-content">
-    <button class="close" onclick="closeModal('authModal')">×</button>
+    <button class="close" onclick="closeModal('authModal')" aria-label="Close">×</button>
     <h2 id="authHeading">Welcome back</h2>
     <div class="auth-note">
-      Prototype only: accounts are saved in this browser. Do not use a real password or personal email.
-      This is not secure production authentication and does not create an online account.
+      Sign in to manage your SWAPNEST listings and connect with local buyers.
     </div>
     <form id="authForm">
       <div class="form-group" id="authNameGroup" hidden>
@@ -880,7 +881,7 @@ footer p {
       </div>
       <div class="form-group">
         <label>Email</label>
-        <input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="demo@example.com">
+        <input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@example.com">
       </div>
       <div class="form-group">
         <label>Password</label>
@@ -898,11 +899,9 @@ footer p {
   </div>
 </div>
 
-<!-- SELL PRODUCT MODAL -->
-
 <div class="modal" id="sellModal">
   <div class="modal-content">
-    <button class="close" onclick="closeModal('sellModal')">×</button>
+    <button class="close" onclick="closeModal('sellModal')" aria-label="Close">×</button>
 
     <h2>List Your Product</h2>
 
@@ -916,7 +915,7 @@ footer p {
 
       <div class="form-group">
         <label>Price (INR)</label>
-        <input name="price" type="number" required min="1"
+        <input name="price" type="number" required min="1" max="100000000"
           placeholder="Enter price">
       </div>
 
@@ -964,7 +963,7 @@ footer p {
           <div id="imageUploadPrompt">
             <div class="upload-icon">＋</div>
             <strong>Drag &amp; drop your product image</strong>
-            <span>or click to browse your computer</span>
+            <span>or click to browse your device</span>
             <small>JPG, PNG or WEBP · Maximum 5 MB</small>
           </div>
           <div id="imagePreviewWrap" hidden>
@@ -995,21 +994,18 @@ footer p {
       </button>
 
       <p style="font-size:11px;color:#718096;margin-top:12px;line-height:1.6">
-        Demo only: your listing and contact details are stored in this
-        browser. Don't enter real personal contact information in this
-        prototype.
+        Your listing details will be visible to buyers browsing SWAPNEST. Share only contact details you are comfortable making public.
       </p>
 
     </form>
   </div>
 </div>
 
-<!-- MY LISTINGS DASHBOARD -->
 <div class="modal" id="myListingsModal">
   <div class="modal-content dashboard-content">
-    <button class="close" onclick="closeModal('myListingsModal')">×</button>
+    <button class="close" onclick="closeModal('myListingsModal')" aria-label="Close">×</button>
     <h2>My Listings</h2>
-    <p class="dashboard-subtitle">Manage the products you have published on this browser.</p>
+    <p class="dashboard-subtitle">Manage the products you have published.</p>
     <div id="myListingsGrid" class="my-listings-grid"></div>
     <button class="submit-btn dashboard-add-btn" type="button"
       onclick="closeModal('myListingsModal'); openSell();">
@@ -1018,177 +1014,42 @@ footer p {
   </div>
 </div>
 
-<!-- PRODUCT DETAILS MODAL -->
-
 <div class="modal" id="detailsModal">
   <div class="modal-content" id="detailsContent">
-    <button class="close" onclick="closeModal('detailsModal')">×</button>
+    <button class="close" onclick="closeModal('detailsModal')" aria-label="Close">×</button>
   </div>
 </div>
 
 <script>
+const SUPABASE_URL = "https://cdnfejmleuyojnyhmgvu.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_DweDKH-m0NCvSSpCaTzqHQ_tkfYEZmP";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// DEMO PRODUCT DATABASE
-
-const defaultProducts = [];
-
-function loadProducts() {
-  try {
-    const saved = localStorage.getItem("swapnest_products");
-    return saved ? JSON.parse(saved) : defaultProducts;
-  } catch {
-    return defaultProducts;
-  }
-}
-
-let products = loadProducts();
+let products = [];
+let currentUser = null;
 let activeCategory = "All";
-
-const USERS_KEY = "swapnest_demo_users";
-const SESSION_KEY = "swapnest_demo_current_user";
-let currentUser = loadCurrentUser();
+let editingProductId = null;
+let selectedImageFile = null;
+let editingExistingImage = "";
 let authMode = "login";
 
-function loadUsers() {
-  try {
-    const value = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
-
-function loadCurrentUser() {
-  try {
-    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    if (!session || typeof session.id !== "string") return null;
-    return loadUsers().find(user => user.id === session.id) || null;
-  } catch {
-    return null;
-  }
-}
-
-async function hashPassword(password) {
-  if (!window.crypto || !window.crypto.subtle) {
-    throw new Error("Secure browser hashing is unavailable. Open this demo using VS Code Live Server or localhost.");
-  }
-  const bytes = new TextEncoder().encode(password);
-  const digest = await window.crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function updateAuthUI() {
-  const loginButton = document.getElementById("loginNavBtn");
-  const logoutButton = document.getElementById("logoutNavBtn");
-  const nameLabel = document.getElementById("accountName");
-  loginButton.hidden = Boolean(currentUser);
-  logoutButton.hidden = !currentUser;
-  nameLabel.hidden = !currentUser;
-  nameLabel.textContent = currentUser ? `Hi, ${currentUser.name}` : "";
-}
-
-function openAuth(mode = "login") {
-  authMode = mode;
-  const isRegister = mode === "register";
-  document.getElementById("authHeading").textContent = isRegister ? "Create your account" : "Welcome back";
-  document.getElementById("authNameGroup").hidden = !isRegister;
-  document.getElementById("authConfirmGroup").hidden = !isRegister;
-  document.querySelector('#authForm [name="name"]').required = isRegister;
-  document.querySelector('#authForm [name="confirmPassword"]').required = isRegister;
-  document.querySelector('#authForm [name="password"]').autocomplete = isRegister ? "new-password" : "current-password";
-  document.getElementById("authSubmitBtn").textContent = isRegister ? "Create Account" : "Login";
-  document.getElementById("authSwitchText").innerHTML = isRegister
-    ? 'Already have an account? <button type="button" onclick="openAuth(\'login\')">Login</button>'
-    : 'New to SWAPNEST? <button type="button" onclick="openAuth(\'register\')">Create an account</button>';
-  document.getElementById("authForm").reset();
-  document.getElementById("authModal").classList.add("show");
-}
-
-function logoutUser() {
-  currentUser = null;
-  localStorage.removeItem(SESSION_KEY);
-  updateAuthUI();
-  alert("You have been logged out of this browser demo.");
-}
-
-document.getElementById("authForm").addEventListener("submit", async function(event) {
-  event.preventDefault();
-  const form = new FormData(this);
-  const email = String(form.get("email") || "").trim().toLowerCase();
-  const password = String(form.get("password") || "");
-  const users = loadUsers();
-
-  try {
-    const passwordHash = await hashPassword(password);
-    if (authMode === "register") {
-      const name = String(form.get("name") || "").trim();
-      const confirmPassword = String(form.get("confirmPassword") || "");
-      if (!name) return alert("Enter your name.");
-      if (password.length < 8) return alert("Use at least 8 characters for the demo password.");
-      if (password !== confirmPassword) return alert("Passwords do not match.");
-      if (users.some(user => user.email === email)) return alert("An account with this email already exists.");
-
-      const user = { id: `user-${Date.now()}`, name, email, passwordHash };
-      users.push(user);
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-
-      // Preserve listings from the earlier single-user prototype for its first account.
-      if (users.length === 1) {
-        products = products.map(product =>
-          product.ownerId === "local-user" ? { ...product, ownerId: user.id } : product
-        );
-        localStorage.setItem("swapnest_products", JSON.stringify(products));
-      }
-      currentUser = user;
-    } else {
-      const user = users.find(item => item.email === email && item.passwordHash === passwordHash);
-      if (!user) return alert("Incorrect email or password.");
-      currentUser = user;
-    }
-
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentUser.id }));
-    updateAuthUI();
-    closeModal("authModal");
-    alert(authMode === "register" ? "Your demo account has been created!" : "Login successful!");
-  } catch (error) {
-    alert(error.message || "Could not complete account action. Please try again.");
-  }
-});
-
-function requireLogin() {
-  if (currentUser) return true;
-  alert("Please login or create an account first.");
-  openAuth("login");
-  return false;
-}
-
-// Older prototype listings used timestamp IDs. Keep those visible in My Listings.
-products.forEach(product => {
-  if (!product.ownerId && Number(product.id) > 6) {
-    product.ownerId = "local-user";
-  }
-});
+const imageDropArea = document.getElementById("imageDropArea");
+const productImageInput = document.getElementById("productImageInput");
+const imageUploadPrompt = document.getElementById("imageUploadPrompt");
+const imagePreviewWrap = document.getElementById("imagePreviewWrap");
+const imagePreview = document.getElementById("imagePreview");
+const imagePreviewName = document.getElementById("imagePreviewName");
+const removeImageBtn = document.getElementById("removeImageBtn");
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   })[char]);
 }
 
 function safeImage(url) {
-  const value = String(url || "");
-
-  // Allow only the image data URLs created by the upload/compression code.
-  if (/^data:image[/]jpeg;base64,[a-z0-9+/]+=*$/i.test(value)) {
-    return value;
-  }
-
   try {
-    const parsed = new URL(value);
+    const parsed = new URL(String(url || ""));
     return parsed.protocol === "https:" ? parsed.href : "";
   } catch {
     return "";
@@ -1199,112 +1060,170 @@ function phoneDigits(phone) {
   return String(phone || "").replace(/\D/g, "");
 }
 
-function renderProducts(list = products) {
+function updateAuthUI() {
+  const displayName = currentUser?.user_metadata?.name || currentUser?.email?.split("@")[0] || "";
+  document.getElementById("loginNavBtn").hidden = Boolean(currentUser);
+  document.getElementById("logoutNavBtn").hidden = !currentUser;
+  const label = document.getElementById("accountName");
+  label.hidden = !currentUser;
+  label.textContent = currentUser ? `Hi, ${displayName}` : "";
+}
 
-  const grid = document.getElementById("productGrid");
+async function refreshSession() {
+  const { data } = await sb.auth.getUser();
+  currentUser = data?.user || null;
+  updateAuthUI();
+}
 
-  if (!list.length) {
-    grid.innerHTML =
-      '<div class="empty">No products found. Try another search.</div>';
-    return;
+function openAuth(mode = "login") {
+  authMode = mode;
+  const isRegister = mode === "register";
+  document.getElementById("authHeading").textContent = isRegister ? "Create your account" : "Welcome back";
+  document.getElementById("authNameGroup").hidden = !isRegister;
+  document.getElementById("authConfirmGroup").hidden = !isRegister;
+  document.querySelector('#authForm [name="name"]').required = isRegister;
+  document.querySelector('#authForm [name="confirmPassword"]').required = isRegister;
+  document.getElementById("authSubmitBtn").textContent = isRegister ? "Create Account" : "Login";
+  document.getElementById("authSwitchText").innerHTML = isRegister
+    ? 'Already have an account? <button type="button" onclick="openAuth(\'login\')">Login</button>'
+    : 'New to SWAPNEST? <button type="button" onclick="openAuth(\'register\')">Create an account</button>';
+  document.getElementById("authForm").reset();
+  document.getElementById("authModal").classList.add("show");
+}
+
+async function logoutUser() {
+  await sb.auth.signOut();
+  currentUser = null;
+  closeModal("myListingsModal");
+  document.getElementById("myListingsGrid").innerHTML = "";
+  updateAuthUI();
+  alert("You have been logged out.");
+}
+
+document.getElementById("authForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const form = new FormData(this);
+  const email = String(form.get("email") || "").trim().toLowerCase();
+  const password = String(form.get("password") || "");
+
+  if (authMode === "register") {
+    const name = String(form.get("name") || "").trim();
+    const confirmPassword = String(form.get("confirmPassword") || "");
+    if (!name) return alert("Enter your name.");
+    if (password !== confirmPassword) return alert("Passwords do not match.");
+
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: { data: { name } }
+    });
+    if (error) return alert(error.message);
+    currentUser = data.user;
+  } else {
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return alert("Incorrect email or password.");
+    currentUser = data.user;
   }
 
+  updateAuthUI();
+  closeModal("authModal");
+  alert(authMode === "register" ? "Your account has been created!" : "Login successful!");
+});
+
+function requireLogin() {
+  if (currentUser) return true;
+  alert("Please login or create an account first.");
+  openAuth("login");
+  return false;
+}
+
+async function loadProducts() {
+  const { data, error } = await sb
+    .from("listings")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    document.getElementById("productGrid").innerHTML =
+      `<div class="empty">Could not load listings: ${escapeHTML(error.message)}</div>`;
+    return;
+  }
+  products = data || [];
+  searchProducts();
+}
+
+function renderProducts(list = products) {
+  const grid = document.getElementById("productGrid");
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">No products found. Be the first to list an item!</div>';
+    return;
+  }
   grid.innerHTML = list.map(product => `
     <article class="product-card">
-
       <div class="product-image">
         <img
           src="${escapeHTML(safeImage(product.image) || "https://placehold.co/600x400?text=SWAPNEST")}"
           alt="${escapeHTML(product.title)}"
           loading="lazy"
           onerror="this.src='https://placehold.co/600x400?text=SWAPNEST'">
-
-        <span class="condition">
-          ${escapeHTML(product.condition)}
-        </span>
+        <span class="condition">${escapeHTML(product.condition)}</span>
       </div>
-
       <div class="product-info">
         <h3>${escapeHTML(product.title)}</h3>
-
-        <div class="price">
-          ₹${Number(product.price).toLocaleString("en-IN")}
-        </div>
-
+        <div class="price">₹${Number(product.price).toLocaleString("en-IN")}</div>
         <div class="product-meta">
           <span>${escapeHTML(product.location)}</span>
           <span>${escapeHTML(product.category)}</span>
         </div>
-
-        <button class="view-btn"
-          onclick="showDetails(${Number(product.id)})">
-          View Details →
-        </button>
+        <button class="view-btn" onclick="showDetails(${Number(product.id)})">View Details →</button>
       </div>
-
     </article>
   `).join("");
 }
 
-// SEARCH
-
 function searchProducts() {
-  const query = document.getElementById("searchInput")
-    .value.toLowerCase().trim();
-
+  const query = document.getElementById("searchInput").value.toLowerCase().trim();
   const filtered = products.filter(product => {
-    const matchesCategory =
-      activeCategory === "All" ||
-      product.category === activeCategory;
-
-    const searchable =
-      `${product.title} ${product.category} ${product.location} ${product.description}`
-      .toLowerCase();
-
+    const matchesCategory = activeCategory === "All" || product.category === activeCategory;
+    const searchable = `${product.title} ${product.category} ${product.location} ${product.description}`.toLowerCase();
     return matchesCategory && searchable.includes(query);
   });
-
   renderProducts(filtered);
 }
 
-document.getElementById("searchInput")
-  .addEventListener("input", searchProducts);
-
-// CATEGORY FILTER
+document.getElementById("searchInput").addEventListener("input", searchProducts);
 
 document.querySelectorAll(".category").forEach(category => {
-
-  category.addEventListener("click", () => {
-
-    document.querySelectorAll(".category")
-      .forEach(item => item.classList.remove("active"));
-
+  const selectCategory = () => {
+    document.querySelectorAll(".category").forEach(item => item.classList.remove("active"));
     category.classList.add("active");
-
     activeCategory = category.dataset.category;
-
     searchProducts();
+  };
+  category.addEventListener("click", selectCategory);
+  category.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      selectCategory();
+    }
   });
-
 });
-
-// SELL MODAL
 
 function openSell() {
   if (!requireLogin()) return;
   if (editingProductId === null) {
-    const heading = document.querySelector("#sellModal .modal-content h2");
-    const submitButton = document.querySelector("#sellForm .submit-btn");
-    heading.textContent = "List Your Product";
-    submitButton.textContent = "Publish Listing";
+    document.querySelector("#sellModal .modal-content h2").textContent = "List Your Product";
+    document.querySelector("#sellForm .submit-btn").textContent = "Publish Listing";
+    const sellerInput = document.querySelector('#sellForm [name="seller"]');
+    if (!sellerInput.value) {
+      sellerInput.value = currentUser?.user_metadata?.name || "";
+    }
   }
   document.getElementById("sellModal").classList.add("show");
 }
 
 function closeModal(id) {
   document.getElementById(id).classList.remove("show");
-
-  // Closing the sell form cancels any unfinished edit and clears its fields.
   if (id === "sellModal") {
     document.getElementById("sellForm").reset();
     resetProductImage();
@@ -1314,7 +1233,18 @@ function closeModal(id) {
   }
 }
 
-// MY LISTINGS DASHBOARD
+document.querySelectorAll(".modal").forEach(modal => {
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal(modal.id);
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    document.querySelectorAll(".modal.show").forEach(modal => closeModal(modal.id));
+  }
+});
+
 function openMyListings() {
   if (!requireLogin()) return;
   renderMyListings();
@@ -1323,24 +1253,14 @@ function openMyListings() {
 
 function renderMyListings() {
   const grid = document.getElementById("myListingsGrid");
-  const myListings = products.filter(product => currentUser && product.ownerId === currentUser.id);
-
+  const myListings = products.filter(product => currentUser && product.owner_id === currentUser.id);
   if (!myListings.length) {
-    grid.innerHTML = `
-      <div class="no-my-listings">
-        <strong>You haven't published any listings yet.</strong><br>
-        Your products will appear here after you publish them.
-      </div>
-    `;
+    grid.innerHTML = `<div class="no-my-listings"><strong>You haven't published any listings yet.</strong><br>Your products will appear here after you publish them.</div>`;
     return;
   }
-
   grid.innerHTML = myListings.map(product => `
     <article class="my-listing-item">
-      <img
-        src="${escapeHTML(safeImage(product.image) || "https://placehold.co/300x220?text=SWAPNEST")}"
-        alt="${escapeHTML(product.title)}"
-        onerror="this.src='https://placehold.co/300x220?text=SWAPNEST'">
+      <img src="${escapeHTML(safeImage(product.image) || "https://placehold.co/300x220?text=SWAPNEST")}" alt="${escapeHTML(product.title)}">
       <div class="my-listing-copy">
         <h3>${escapeHTML(product.title)}</h3>
         <p>₹${Number(product.price).toLocaleString("en-IN")} · ${escapeHTML(product.condition)}</p>
@@ -1355,13 +1275,8 @@ function renderMyListings() {
 }
 
 function editListing(id) {
-  const product = products.find(item =>
-    item.id === id && currentUser && item.ownerId === currentUser.id
-  );
-  if (!product) {
-    alert("This listing could not be found.");
-    return;
-  }
+  const product = products.find(item => item.id === id && currentUser && item.owner_id === currentUser.id);
+  if (!product) return alert("This listing could not be found.");
 
   editingProductId = id;
   const form = document.getElementById("sellForm");
@@ -1376,9 +1291,8 @@ function editListing(id) {
 
   resetProductImage();
   editingExistingImage = product.image || "";
-
   if (editingExistingImage) {
-    imagePreview.src = safeImage(editingExistingImage) || "https://placehold.co/600x400?text=SWAPNEST";
+    imagePreview.src = safeImage(editingExistingImage);
     imagePreviewName.textContent = "Current product image (choose another to replace it)";
     imageUploadPrompt.hidden = true;
     imagePreviewWrap.hidden = false;
@@ -1386,50 +1300,23 @@ function editListing(id) {
 
   document.querySelector("#sellModal .modal-content h2").textContent = "Edit Your Listing";
   document.querySelector("#sellForm .submit-btn").textContent = "Save Changes";
-
   closeModal("myListingsModal");
   openSell();
 }
 
-function deleteListing(id) {
-  const product = products.find(item =>
-    item.id === id && currentUser && item.ownerId === currentUser.id
-  );
-  if (!product) return;
+async function deleteListing(id) {
+  const product = products.find(item => item.id === id && currentUser && item.owner_id === currentUser.id);
+  if (!product || !confirm(`Delete "${product.title}" from your listings?`)) return;
 
-  if (!confirm(`Delete "${product.title}" from your listings?`)) return;
+  const { error } = await sb.from("listings").delete().eq("id", id);
+  if (error) return alert(error.message);
 
-  const previousProducts = products;
-  products = products.filter(item => item.id !== id);
-
-  try {
-    localStorage.setItem("swapnest_products", JSON.stringify(products));
-  } catch {
-    products = previousProducts;
-    alert("Could not update browser storage. Please try again.");
-    return;
-  }
-
-  renderProducts();
+  await loadProducts();
   renderMyListings();
 }
 
-// PRODUCT IMAGE PICKER + DRAG & DROP
-
-let selectedImageData = "";
-let editingExistingImage = "";
-let editingProductId = null;
-
-const imageDropArea = document.getElementById("imageDropArea");
-const productImageInput = document.getElementById("productImageInput");
-const imageUploadPrompt = document.getElementById("imageUploadPrompt");
-const imagePreviewWrap = document.getElementById("imagePreviewWrap");
-const imagePreview = document.getElementById("imagePreview");
-const imagePreviewName = document.getElementById("imagePreviewName");
-const removeImageBtn = document.getElementById("removeImageBtn");
-
 function resetProductImage() {
-  selectedImageData = "";
+  selectedImageFile = null;
   editingExistingImage = "";
   productImageInput.value = "";
   imagePreview.src = "";
@@ -1440,276 +1327,119 @@ function resetProductImage() {
 
 function processProductImage(file) {
   if (!file) return;
-
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-  if (!allowedTypes.includes(file.type)) {
-    alert("Please choose a JPG, PNG or WEBP image.");
-    return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return alert("Please choose a JPG, PNG or WEBP image.");
   }
-
   if (file.size > 5 * 1024 * 1024) {
-    alert("Please choose an image smaller than 5 MB.");
-    return;
+    return alert("Please choose an image smaller than 5 MB.");
   }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    const sourceImage = new Image();
-
-    sourceImage.onload = () => {
-      // Resize and compress the image so the demo uses less browser storage.
-      const maxDimension = 900;
-      const scale = Math.min(
-        1,
-        maxDimension / Math.max(sourceImage.width, sourceImage.height)
-      );
-
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(sourceImage.width * scale));
-      canvas.height = Math.max(1, Math.round(sourceImage.height * scale));
-
-      const context = canvas.getContext("2d");
-      context.drawImage(sourceImage, 0, 0, canvas.width, canvas.height);
-
-      selectedImageData = canvas.toDataURL("image/jpeg", 0.68);
-
-      imagePreview.src = selectedImageData;
-      imagePreviewName.textContent = file.name;
-      imageUploadPrompt.hidden = true;
-      imagePreviewWrap.hidden = false;
-    };
-
-    sourceImage.onerror = () => {
-      alert("This image could not be opened. Please choose another image.");
-    };
-
-    sourceImage.src = reader.result;
-  };
-
-  reader.onerror = () => {
-    alert("The image could not be read. Please try again.");
-  };
-
-  reader.readAsDataURL(file);
+  selectedImageFile = file;
+  imagePreview.src = URL.createObjectURL(file);
+  imagePreviewName.textContent = file.name;
+  imageUploadPrompt.hidden = true;
+  imagePreviewWrap.hidden = false;
 }
 
-imageDropArea.addEventListener("click", (event) => {
-  if (event.target.closest("#removeImageBtn")) return;
-  productImageInput.click();
-});
+imageDropArea.addEventListener("click", e => { if (!e.target.closest("#removeImageBtn")) productImageInput.click(); });
+imageDropArea.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); productImageInput.click(); } });
+productImageInput.addEventListener("change", () => processProductImage(productImageInput.files[0]));
+["dragenter", "dragover"].forEach(n => imageDropArea.addEventListener(n, e => { e.preventDefault(); imageDropArea.classList.add("dragover"); }));
+["dragleave", "dragend"].forEach(n => imageDropArea.addEventListener(n, () => imageDropArea.classList.remove("dragover")));
+imageDropArea.addEventListener("drop", e => { e.preventDefault(); imageDropArea.classList.remove("dragover"); processProductImage(e.dataTransfer.files[0]); });
+removeImageBtn.addEventListener("click", e => { e.stopPropagation(); resetProductImage(); });
 
-imageDropArea.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" || event.key === " ") {
-    event.preventDefault();
-    productImageInput.click();
+async function uploadImageToStorage(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from("listing-images").upload(filePath, file);
+  if (error) throw error;
+  const { data } = sb.storage.from("listing-images").getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+document.getElementById("sellForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  if (!requireLogin()) return;
+
+  const form = new FormData(this);
+  const phone = String(form.get("phone") || "").trim();
+  if (phone && !/^\+?[0-9 ]{10,16}$/.test(phone)) {
+    return alert("Enter a valid phone number or leave it blank.");
+  }
+
+  const submitBtn = this.querySelector(".submit-btn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Saving...";
+
+  try {
+    let imageUrl = editingExistingImage || "https://placehold.co/600x400?text=SWAPNEST";
+    if (selectedImageFile) {
+      imageUrl = await uploadImageToStorage(selectedImageFile);
+    }
+
+    const payload = {
+      owner_id: currentUser.id,
+      title: String(form.get("title")).trim(),
+      price: Number(form.get("price")),
+      category: String(form.get("category")),
+      condition: String(form.get("condition")),
+      location: String(form.get("location")).trim(),
+      description: String(form.get("description")).trim(),
+      seller: String(form.get("seller")).trim(),
+      phone,
+      image: imageUrl
+    };
+
+    const { error } = editingProductId === null
+      ? await sb.from("listings").insert([payload])
+      : await sb.from("listings").update(payload).eq("id", editingProductId);
+
+    if (error) throw error;
+
+    closeModal("sellModal");
+    await loadProducts();
+    renderMyListings();
+    alert(editingProductId ? "Your listing has been updated!" : "Your listing is now live for all users!");
+  } catch (err) {
+    alert(err.message || "Failed to save listing.");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Publish Listing";
   }
 });
 
-productImageInput.addEventListener("change", () => {
-  processProductImage(productImageInput.files[0]);
-});
-
-["dragenter", "dragover"].forEach(eventName => {
-  imageDropArea.addEventListener(eventName, event => {
-    event.preventDefault();
-    event.stopPropagation();
-    imageDropArea.classList.add("dragover");
-  });
-});
-
-["dragleave", "dragend"].forEach(eventName => {
-  imageDropArea.addEventListener(eventName, event => {
-    event.preventDefault();
-    imageDropArea.classList.remove("dragover");
-  });
-});
-
-imageDropArea.addEventListener("drop", event => {
-  event.preventDefault();
-  event.stopPropagation();
-  imageDropArea.classList.remove("dragover");
-
-  const file = event.dataTransfer.files[0];
-  processProductImage(file);
-});
-
-removeImageBtn.addEventListener("click", event => {
-  event.stopPropagation();
-  resetProductImage();
-});
-
-// CREATE PRODUCT
-
-document.getElementById("sellForm")
-  .addEventListener("submit", function(event) {
-
-    event.preventDefault();
-
-    const form = new FormData(this);
-
-    const phone = String(form.get("phone") || "").trim();
-
-    if (phone && !/^\+?[0-9 ]{10,16}$/.test(phone)) {
-      alert("Enter a valid phone number or leave it blank.");
-      return;
-    }
-
-    const existingProduct = editingProductId === null
-      ? null
-      : products.find(item => item.id === editingProductId && currentUser && item.ownerId === currentUser.id);
-
-    if (editingProductId !== null && !existingProduct) {
-      alert("This listing could not be found. Please reopen My Listings.");
-      return;
-    }
-
-    const product = {
-      id: existingProduct ? existingProduct.id : Date.now(),
-      ownerId: currentUser.id,
-      title: form.get("title"),
-      price: Number(form.get("price")),
-      category: form.get("category"),
-      condition: form.get("condition"),
-      location: form.get("location"),
-      description: form.get("description"),
-      seller: form.get("seller"),
-      phone: phone,
-      image: selectedImageData || editingExistingImage || "https://placehold.co/600x400?text=SWAPNEST"
-    };
-
-    if (!Number.isFinite(product.price) || product.price <= 0) {
-      alert("Enter a valid price.");
-      return;
-    }
-
-    const previousProducts = products;
-    if (existingProduct) {
-      products = products.map(item => item.id === product.id ? product : item);
-    } else {
-      products.unshift(product);
-    }
-
-    try {
-      localStorage.setItem("swapnest_products", JSON.stringify(products));
-    } catch {
-      products = previousProducts;
-      alert("Browser storage is full. Listing could not be saved.");
-      return;
-    }
-
-    this.reset();
-    resetProductImage();
-    editingProductId = null;
-    document.querySelector("#sellModal .modal-content h2").textContent = "List Your Product";
-    document.querySelector("#sellForm .submit-btn").textContent = "Publish Listing";
-
-    closeModal("sellModal");
-
-    activeCategory = "All";
-    document.querySelectorAll(".category")
-      .forEach(item => item.classList.remove("active"));
-    document.querySelector('[data-category="All"]')
-      .classList.add("active");
-
-    document.getElementById("searchInput").value = "";
-
-    renderProducts();
-    renderMyListings();
-
-    window.scrollTo({ top: 650, behavior: "smooth" });
-
-    alert(existingProduct ? "Your listing has been updated!" : "Your demo listing has been published!");
-});
-
-// PRODUCT DETAILS
-
 function showDetails(id) {
-
   const product = products.find(item => item.id === id);
-
   if (!product) return;
 
   const number = phoneDigits(product.phone);
+  const callLink = number ? `tel:+${number}` : "#";
+  const whatsappLink = number ? `https://wa.me/${number}` : "#";
 
-  const callLink = number
-    ? `tel:+${number}`
-    : "#";
-
-  const whatsappLink = number
-    ? `https://wa.me/${number}`
-    : "#";
-
-  const content = document.getElementById("detailsContent");
-
-  content.innerHTML = `
-    <button class="close"
-      onclick="closeModal('detailsModal')">×</button>
-
-    <img class="details-image"
-      src="${escapeHTML(safeImage(product.image) || "https://placehold.co/600x400?text=SWAPNEST")}"
-      alt="${escapeHTML(product.title)}"
-      onerror="this.src='https://placehold.co/600x400?text=SWAPNEST'">
-
-    <div class="condition" style="position:static;display:inline-block">
-      ${escapeHTML(product.condition)}
-    </div>
-
-    <h2 style="margin-top:15px">
-      ${escapeHTML(product.title)}
-    </h2>
-
-    <div class="price">
-      ₹${Number(product.price).toLocaleString("en-IN")}
-    </div>
-
-    <p style="font-size:13px;line-height:1.8;color:#64748b">
-      ${escapeHTML(product.description)}
-    </p>
-
+  document.getElementById("detailsContent").innerHTML = `
+    <button class="close" onclick="closeModal('detailsModal')">×</button>
+    <img class="details-image" src="${escapeHTML(safeImage(product.image) || "https://placehold.co/600x400?text=SWAPNEST")}" alt="${escapeHTML(product.title)}">
+    <div class="condition" style="position:static;display:inline-block">${escapeHTML(product.condition)}</div>
+    <h2 style="margin-top:15px">${escapeHTML(product.title)}</h2>
+    <div class="price">₹${Number(product.price).toLocaleString("en-IN")}</div>
+    <p style="font-size:13px;line-height:1.8;color:#64748b">${escapeHTML(product.description)}</p>
     <hr style="border:0;border-top:1px solid #e7ebf2;margin:18px 0">
-
-    <p style="font-size:13px;margin-bottom:10px">
-      <strong>Seller:</strong> ${escapeHTML(product.seller)}
-    </p>
-
-    <p style="font-size:13px;margin-bottom:10px">
-      <strong>Location:</strong> ${escapeHTML(product.location)}
-    </p>
-
-    <p style="font-size:13px;margin-bottom:10px">
-      <strong>Category:</strong> ${escapeHTML(product.category)}
-    </p>
-
+    <p style="font-size:13px;margin-bottom:10px"><strong>Seller:</strong> ${escapeHTML(product.seller)}</p>
+    <p style="font-size:13px;margin-bottom:10px"><strong>Location:</strong> ${escapeHTML(product.location)}</p>
+    <p style="font-size:13px;margin-bottom:10px"><strong>Category:</strong> ${escapeHTML(product.category)}</p>
     <div class="contact-actions">
-
-      <a class="call ${number ? "" : "disabled"}"
-        href="${callLink}">
-        Call Seller
-      </a>
-
-      <a class="${number ? "" : "disabled"}"
-        href="${whatsappLink}"
-        target="_blank"
-        rel="noopener noreferrer">
-        WhatsApp
-      </a>
-
+      <a class="call ${number ? "" : "disabled"}" href="${callLink}">Call Seller</a>
+      <a class="${number ? "" : "disabled"}" href="${whatsappLink}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     </div>
-
-    ${number ? "" :
-      '<p style="font-size:11px;color:#718096;margin-top:12px">This seller has not provided contact information.</p>'}
+    ${number ? "" : '<p style="font-size:11px;color:#718096;margin-top:12px">This seller has not provided contact information.</p>'}
   `;
-
   document.getElementById("detailsModal").classList.add("show");
 }
 
-// INITIALIZE WEBSITE
-
-updateAuthUI();
-renderProducts();
-
+(async function init() {
+  await refreshSession();
+  await loadProducts();
+})();
 </script>
 
 </body>
