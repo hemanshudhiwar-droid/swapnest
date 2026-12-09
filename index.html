@@ -1195,36 +1195,75 @@ function startVoiceSearch() {
 }
 
 // --- CIRCULAR MATCHMAKING ENGINE ---
+const STOP_WORDS = new Set([
+  "for", "and", "the", "with", "under", "kurud", "dhamtari", "need", "want",
+  "class", "book", "books", "guide", "guid", "must", "good", "condition",
+  "new", "used", "like", "item", "looking", "please", "available", "sell", "buy"
+]);
+
+function normalizeToken(w) {
+  if (w === "guid") return "guide";
+  if (w.startsWith("chem")) return "chemistry";
+  if (w.startsWith("phys")) return "physics";
+  if (w.startsWith("math")) return "maths";
+  if (w.startsWith("eng")) return "english";
+  if (w.startsWith("calc")) return "calculator";
+  if (w.startsWith("cycl") || w === "saikal") return "cycle";
+  return w;
+}
+
 function tokenizeText(str) {
   return String(str || "")
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter(w => w.length > 2 && !["for", "and", "the", "with", "under", "kurud", "dhamtari", "need", "want"].includes(w));
+    .map(normalizeToken)
+    .filter(w => (w.length >= 2 || /^\d+$/.test(w)) && !STOP_WORDS.has(w));
+}
+
+function isStrongMatch(sourceTokens, targetTokens) {
+  if (!sourceTokens.length || !targetTokens.length) return false;
+
+  // Block obvious class/grade mismatches (e.g., Class 10 vs Class 11)
+  const grades = ["8", "9", "10", "11", "12"];
+  const srcGrades = sourceTokens.filter(t => grades.includes(t));
+  const tgtGrades = targetTokens.filter(t => grades.includes(t));
+  if (srcGrades.length && tgtGrades.length && !srcGrades.some(g => tgtGrades.includes(g))) {
+    return false;
+  }
+
+  const targetSet = new Set(targetTokens);
+  const shared = sourceTokens.filter(t => targetSet.has(t));
+
+  // Require at least 2 meaningful shared keywords (e.g. "11" + "chemistry" or "ncert" + "chemistry")
+  // OR 1 specific subject/product word when the title itself is very short (1-2 words)
+  if (shared.length >= 2) return true;
+  if (shared.length === 1 && (sourceTokens.length <= 2 || targetTokens.length <= 2)) return true;
+  return false;
 }
 
 function findCircularMatches(item) {
   const type = item.listing_type || "product";
   const meta = getMeta(item);
-  const itemTokens = new Set(tokenizeText(`${item.title} ${item.category} ${item.description}`));
-  const wantTokens = new Set(tokenizeText(meta.barterWant || ""));
+  // Only match on Title + Description (NOT generic Category)
+  const itemTokens = tokenizeText(`${item.title} ${item.description}`);
+  const wantTokens = tokenizeText(meta.barterWant || "");
 
   return allListings.filter(other => {
     if (other.id === item.id) return false;
-    const otherType = other.listing_type || "product";
-    const otherMeta = getMeta(other);
-    const otherOfferTokens = tokenizeText(`${other.title} ${other.category} ${other.description}`);
+    if (item.category !== other.category) return false; // Must be in the same category
 
-    // Case 1: Product matches a Wanted Request ("Mujhe Chahiye")
+    const otherType = other.listing_type || "product";
+    const otherTokens = tokenizeText(`${other.title} ${other.description}`);
+
     if (type === "product" && otherType === "demand") {
-      return otherOfferTokens.some(t => itemTokens.has(t));
+      return isStrongMatch(itemTokens, otherTokens);
     }
     if (type === "demand" && otherType === "product") {
-      return otherOfferTokens.some(t => itemTokens.has(t));
+      return isStrongMatch(itemTokens, otherTokens);
     }
-    // Case 2: Two Barter items want what the other is offering
-    if (type === "product" && otherType === "product" && wantTokens.size > 0) {
-      return otherOfferTokens.some(t => wantTokens.has(t));
+    if (type === "product" && otherType === "product" && wantTokens.length > 0) {
+      return isStrongMatch(wantTokens, otherTokens);
     }
     return false;
   });
