@@ -3,16 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SWAPNEST — Local Marketplace & Services in Chhattisgarh | Buy, Sell & Connect</title>
-<meta name="description" content="SWAPNEST by Hemanshu Dhiwar is a local marketplace and service directory in Kurud, Dhamtari, Chhattisgarh to buy, sell, exchange products, and hire local services.">
+<title>SWAPNEST — Hyperlocal Circular Marketplace & Services | Kurud, Chhattisgarh</title>
+<meta name="description" content="SWAPNEST by Hemanshu Dhiwar: Buy, sell, barter, post wanted requests, and connect with local services in Kurud & Dhamtari, Chhattisgarh.">
 <meta name="theme-color" content="#101827">
 
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="SWAPNEST">
-<meta property="og:title" content="SWAPNEST — Discover. Connect. Exchange.">
-<meta property="og:description" content="Discover local products, explore verified service providers, and connect directly in Kurud & Dhamtari.">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -23,6 +19,7 @@
   --blue-dark: #1d4ed8;
   --blue-light: #eff6ff;
   --green: #16a34a;
+  --amber: #d97706;
   --purple: #7c3aed;
   --text: #182235;
   --muted: #64748b;
@@ -54,27 +51,27 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.8px;
   color: white;
   text-decoration: none;
 }
 .logo {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   background: var(--blue);
-  border-radius: 11px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
 }
-.logo svg { width: 24px; }
+.logo svg { width: 22px; }
 
 .mode-switch-nav {
   display: flex;
@@ -87,23 +84,20 @@ header {
   border: 0;
   background: transparent;
   color: #cbd5e1;
-  padding: 8px 14px;
+  padding: 8px 13px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   transition: 0.2s;
 }
-.mode-tab.active {
-  background: var(--blue);
-  color: white;
-}
+.mode-tab.active { background: var(--blue); color: white; }
 
-.nav-actions { display: flex; align-items: center; gap: 9px; }
-.account-name { color: #cbd5e1; font-size: 12px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.account-name { color: #cbd5e1; font-size: 12px; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .btn {
   border: 0;
-  padding: 11px 16px;
+  padding: 10px 15px;
   border-radius: 9px;
   font-weight: 700;
   font-size: 12.5px;
@@ -117,6 +111,7 @@ header {
 .btn-blue { background: var(--blue); color: white; }
 .btn-blue:hover { background: var(--blue-dark); }
 .btn-dark { background: var(--navy); color: white; }
+.btn-green { background: var(--green); color: white; }
 .btn-outline { border: 1px solid #475569; background: transparent; color: white; }
 .btn-light { background: var(--blue-light); color: var(--blue-dark); }
 
@@ -126,105 +121,144 @@ header {
     radial-gradient(ellipse at 85% 25%, #263f77 0%, transparent 45%),
     linear-gradient(120deg, #101827, #172b50);
   color: white;
-  padding: 62px 0 70px;
+  padding: 54px 0 64px;
 }
-.hero-content { max-width: 720px; }
+.hero-content { max-width: 780px; }
 .eyebrow {
   display: inline-block;
   background: #ffffff15;
   border: 1px solid #ffffff30;
-  padding: 7px 13px;
+  padding: 6px 13px;
   border-radius: 30px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
   color: #bcd2ff;
-  margin-bottom: 18px;
-}
-.hero h1 {
-  font-size: clamp(32px, 5.5vw, 56px);
-  line-height: 1.12;
-  letter-spacing: -2px;
   margin-bottom: 16px;
 }
-.hero h1 span { color: #60a5fa; }
-.hero p {
-  color: #b9c5d9;
-  line-height: 1.75;
-  max-width: 560px;
-  font-size: 14.5px;
+.hero h1 {
+  font-size: clamp(30px, 5.2vw, 52px);
+  line-height: 1.12;
+  letter-spacing: -1.8px;
+  margin-bottom: 14px;
 }
+.hero h1 span { color: #60a5fa; }
+.hero p { color: #b9c5d9; line-height: 1.75; max-width: 600px; font-size: 14px; }
+
 .hero-mode-bar {
   display: inline-flex;
-  gap: 8px;
-  background: rgba(15, 23, 42, 0.65);
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.72);
   border: 1px solid #ffffff26;
   padding: 5px;
   border-radius: 12px;
-  margin-top: 24px;
+  margin-top: 22px;
 }
 .hero-mode-btn {
   border: 0;
   background: transparent;
   color: #cbd5e1;
-  padding: 9px 16px;
+  padding: 9px 14px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 .hero-mode-btn.active { background: white; color: var(--navy); }
 
+/* Bilingual + Voice Search Box */
 .search-box {
   background: white;
   border-radius: 12px;
-  padding: 7px;
+  padding: 6px;
   display: flex;
-  gap: 8px;
-  max-width: 640px;
-  margin-top: 18px;
+  align-items: center;
+  gap: 6px;
+  max-width: 680px;
+  margin-top: 16px;
 }
 .search-box input {
   border: 0;
   outline: 0;
-  padding: 12px 14px;
+  padding: 11px 12px;
   min-width: 0;
   flex: 1;
   color: var(--text);
   font-size: 13.5px;
 }
-.search-box button {
+.voice-btn {
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  color: var(--navy);
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.voice-btn.listening {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+  animation: pulse 1.1s infinite;
+}
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.search-box .search-submit {
   border: 0;
   background: var(--blue);
   color: white;
-  padding: 0 22px;
+  padding: 11px 20px;
   border-radius: 8px;
   font-weight: 700;
 }
+.search-hint {
+  margin-top: 9px;
+  font-size: 11.5px;
+  color: #93c5fd;
+}
+
+/* Circular Matchmaker Banner */
+.match-banner {
+  background: linear-gradient(120deg, #ecfdf5, #eff6ff);
+  border: 1.5px solid #86efac;
+  border-radius: 14px;
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.match-banner h3 { font-size: 14.5px; color: #065f46; margin-bottom: 3px; }
+.match-banner p { font-size: 12px; color: #334155; }
 
 /* Main Content */
-main { padding: 46px 0 65px; }
+main { padding: 40px 0 65px; }
 .section-heading {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 15px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
 }
-.section-heading h2 { font-size: 22px; letter-spacing: -0.6px; }
-.section-heading p { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+.section-heading h2 { font-size: 21px; letter-spacing: -0.5px; }
+.section-heading p { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
 
-/* Product Category Grid */
+/* Product Categories */
 .categories {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 12px;
-  margin-bottom: 44px;
+  margin-bottom: 36px;
 }
 .category {
   background: white;
   border: 1px solid var(--border);
-  padding: 18px 8px;
+  padding: 16px 8px;
   border-radius: 12px;
   text-align: center;
   cursor: pointer;
@@ -235,33 +269,28 @@ main { padding: 46px 0 65px; }
   background: var(--blue-light);
   transform: translateY(-2px);
 }
-.category-icon { font-size: 22px; margin-bottom: 8px; color: var(--blue); }
+.category-icon { font-size: 21px; margin-bottom: 6px; color: var(--blue); }
 .category h3 { font-size: 12px; }
 
-/* Service Category Pills */
+/* Pills */
 .service-filters {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
 }
 .pill {
   border: 1px solid var(--border);
   background: white;
   color: #475569;
   border-radius: 99px;
-  padding: 9px 15px;
+  padding: 8px 14px;
   font-size: 12px;
   font-weight: 700;
-  transition: 0.18s;
 }
-.pill.active {
-  background: var(--navy);
-  color: white;
-  border-color: var(--navy);
-}
+.pill.active { background: var(--navy); color: white; border-color: var(--navy); }
 
-/* Standard Product Cards Grid */
+/* Product Cards */
 .products {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -277,36 +306,74 @@ main { padding: 46px 0 65px; }
   flex-direction: column;
 }
 .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-.product-image { height: 185px; position: relative; background: #e9eef6; overflow: hidden; }
+.product-image { height: 180px; position: relative; background: #e9eef6; overflow: hidden; }
 .product-image img { width: 100%; height: 100%; object-fit: cover; }
-.condition {
+.badge-stack {
   position: absolute;
-  top: 11px;
-  left: 11px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.condition {
   background: white;
-  padding: 5px 9px;
+  padding: 4px 8px;
   border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
+  box-shadow: 0 2px 6px #00000018;
 }
-.product-info { padding: 15px; flex: 1; display: flex; flex-direction: column; }
-.product-info h3 { font-size: 14px; margin-bottom: 8px; }
-.price { color: var(--blue); font-weight: 800; font-size: 18px; margin-bottom: 10px; }
-.product-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; gap: 6px; margin-bottom: 14px; }
+.barter-badge {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.match-badge {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  display: inline-block;
+}
+.product-info { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+.product-info h3 { font-size: 14px; margin-bottom: 6px; }
+.price { color: var(--blue); font-weight: 800; font-size: 17px; margin-bottom: 6px; }
+.barter-want { font-size: 11px; color: #92400e; background: #fffbeb; padding: 5px 8px; border-radius: 6px; margin-bottom: 8px; }
+.product-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; gap: 6px; margin-bottom: 12px; }
+.card-btn-row { margin-top: auto; display: flex; gap: 6px; }
 .view-btn {
-  margin-top: auto;
   background: var(--blue-light);
   border: 0;
   color: var(--blue);
   font-weight: 700;
-  padding: 10px;
-  width: 100%;
+  padding: 9px 10px;
+  flex: 1;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 .view-btn:hover { background: var(--blue); color: white; }
+.qr-mini-btn {
+  background: #f1f5f9;
+  border: 1px solid var(--border);
+  color: var(--navy);
+  font-weight: 700;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+.qr-mini-btn:hover { background: var(--navy); color: white; }
 
-/* Professional Business / Service Profile Cards Grid */
+/* Service Profile Cards */
 .services-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -320,26 +387,12 @@ main { padding: 46px 0 65px; }
   display: flex;
   flex-direction: column;
   transition: 0.22s;
-  box-shadow: 0 2px 8px #0f172a06;
 }
 .biz-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
-.biz-cover {
-  height: 140px;
-  background: linear-gradient(135deg, #1e293b, #334155);
-  position: relative;
-  overflow: hidden;
-}
+.biz-cover { height: 138px; background: #1e293b; position: relative; overflow: hidden; }
 .biz-cover img { width: 100%; height: 100%; object-fit: cover; }
-.biz-cover::after {
-  content: "";
-  position: absolute;
-  inset: 45% 0 0;
-  background: linear-gradient(transparent, #0f172a66);
-  pointer-events: none;
-}
 .biz-cat-tag {
   position: absolute;
-  z-index: 1;
   right: 12px;
   top: 12px;
   padding: 5px 10px;
@@ -351,7 +404,6 @@ main { padding: 46px 0 65px; }
 }
 .biz-pro-tag {
   position: absolute;
-  z-index: 1;
   left: 12px;
   top: 12px;
   background: #fef3c7;
@@ -363,39 +415,68 @@ main { padding: 46px 0 65px; }
 }
 .biz-body { padding: 0 18px 18px; display: flex; flex-direction: column; flex: 1; }
 .biz-logo {
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   object-fit: cover;
-  border-radius: 15px;
+  border-radius: 14px;
   border: 4px solid white;
   background: #e2e8f0;
-  margin-top: -32px;
+  margin-top: -31px;
   position: relative;
   z-index: 2;
   box-shadow: 0 4px 13px #0f172a20;
 }
-.biz-heading { margin-top: 10px; }
-.biz-heading h3 { font-size: 16px; line-height: 1.35; color: var(--navy); }
-.biz-location { font-size: 11px; color: var(--muted); margin-top: 4px; }
-.biz-desc-snippet { font-size: 12px; color: #526176; line-height: 1.65; margin: 11px 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.chip { background: var(--blue-light); color: #1e40af; border-radius: 7px; padding: 5px 8px; font-size: 10px; font-weight: 700; }
+.biz-heading { margin-top: 9px; }
+.biz-heading h3 { font-size: 16px; color: var(--navy); }
+.biz-location { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.biz-desc-snippet { font-size: 12px; color: #526176; line-height: 1.6; margin: 10px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+.chip { background: var(--blue-light); color: #1e40af; border-radius: 7px; padding: 4px 8px; font-size: 10px; font-weight: 700; }
 .biz-bottom {
   border-top: 1px solid var(--border);
-  padding-top: 13px;
+  padding-top: 12px;
   margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 .biz-rate { font-size: 16px; font-weight: 800; color: var(--navy); }
-.biz-rate small { display: block; font-size: 10px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+.biz-rate small { display: block; font-size: 10px; color: var(--muted); font-weight: 500; }
+
+/* Community Demand Board ("Mujhe Chahiye") Cards */
+.demand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+}
+.demand-card {
+  background: white;
+  border: 1.5px solid #dbeafe;
+  border-radius: 15px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.demand-tag {
+  display: inline-block;
+  background: #ede9fe;
+  color: #5b21b6;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 99px;
+  width: fit-content;
+}
+.demand-card h3 { font-size: 15.5px; color: var(--navy); }
+.demand-card p { font-size: 12.5px; color: #475569; line-height: 1.6; }
+.demand-budget { font-size: 14px; font-weight: 800; color: var(--green); }
 
 .empty {
   grid-column: 1 / -1;
   background: white;
-  padding: 50px 20px;
+  padding: 46px 20px;
   border-radius: 14px;
   border: 1px dashed #cbd5e1;
   text-align: center;
@@ -403,8 +484,8 @@ main { padding: 46px 0 65px; }
 }
 
 .sell-banner {
-  margin-top: 56px;
-  padding: 34px;
+  margin-top: 52px;
+  padding: 30px;
   background: var(--navy);
   border-radius: 16px;
   color: white;
@@ -412,13 +493,14 @@ main { padding: 46px 0 65px; }
   justify-content: space-between;
   align-items: center;
   gap: 20px;
+  flex-wrap: wrap;
 }
-.sell-banner h2 { font-size: 22px; margin-bottom: 8px; }
-.sell-banner p { color: #aebbd0; font-size: 13px; line-height: 1.7; }
+.sell-banner h2 { font-size: 21px; margin-bottom: 6px; }
+.sell-banner p { color: #aebbd0; font-size: 13px; }
 
-footer { background: #0c1422; color: white; padding: 34px 0; margin-top: 60px; }
+footer { background: #0c1422; color: white; padding: 32px 0; margin-top: 56px; }
 .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
+footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
 
 /* Modals */
 .modal {
@@ -437,7 +519,7 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   background: white;
   width: min(560px, 100%);
   margin: auto;
-  padding: 28px;
+  padding: 26px;
   border-radius: 17px;
   position: relative;
   box-shadow: 0 25px 70px #0005;
@@ -445,8 +527,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
 .modal-wide { width: min(960px, 100%); padding: 0; overflow: hidden; }
 .close {
   position: absolute;
-  top: 15px;
-  right: 15px;
+  top: 14px;
+  right: 14px;
   z-index: 10;
   border: 0;
   background: #f1f5f9;
@@ -454,10 +536,9 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   height: 34px;
   border-radius: 50%;
   font-size: 20px;
-  box-shadow: 0 2px 8px #0f172a18;
 }
 
-/* Unified Listing / Service Builder Split */
+/* Builder Form */
 .builder-grid {
   display: grid;
   grid-template-columns: 1.12fr 0.88fr;
@@ -467,8 +548,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
 .builder-grid.single-col { grid-template-columns: 1fr; }
 .type-toggle {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
   background: #f1f5f9;
   padding: 5px;
   border-radius: 11px;
@@ -477,158 +558,150 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
 .type-btn {
   border: 0;
   background: transparent;
-  padding: 10px;
+  padding: 9px 6px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 700;
   color: var(--muted);
 }
 .type-btn.active { background: white; color: var(--blue); box-shadow: 0 2px 6px #0f172a12; }
 
-.form-group { margin-bottom: 13px; }
+.form-group { margin-bottom: 12px; }
 .form-group label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 5px; color: #334155; }
 .form-group input, .form-group select, .form-group textarea {
   width: 100%;
-  padding: 11px 12px;
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   outline: none;
   background: #f8fafc;
   font-size: 13px;
 }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-  border-color: var(--blue);
-  background: white;
-}
-.form-group textarea { min-height: 86px; resize: vertical; line-height: 1.55; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); background: white; }
+.form-group textarea { min-height: 82px; resize: vertical; }
 .form-group small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 4px; }
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-.upload-box {
-  border: 1.5px dashed #93b4f8;
-  border-radius: 10px;
+/* Sahi Daam Fair-Price Estimator Box */
+.estimator-box {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 11px;
   padding: 12px;
-  background: #f8faff;
+  margin-bottom: 13px;
 }
-.upload-box input { padding: 4px; border: 0; background: transparent; }
-.thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-.thumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
-
-.preview-pane {
-  background: #f1f5f9;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 16px;
-  height: fit-content;
-  position: sticky;
-  top: 10px;
-}
-.preview-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; color: var(--blue); margin-bottom: 12px; }
-.json-box {
-  background: #0f172a;
-  color: #7dd3fc;
-  border-radius: 10px;
-  padding: 12px;
-  font: 10.5px/1.6 ui-monospace, monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin-top: 12px;
-  max-height: 180px;
-  overflow: auto;
-}
-
-.submit-btn {
-  width: 100%;
-  padding: 13px;
-  background: var(--blue);
-  color: white;
-  border: 0;
-  border-radius: 9px;
-  font-weight: 700;
-  font-size: 13.5px;
-}
-.submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
-
-/* Full Service Profile View */
-.profile-cover { height: 225px; width: 100%; object-fit: cover; background: #1e293b; display: block; }
-.profile-content { padding: 0 28px 28px; }
-.profile-identity { display: flex; gap: 16px; align-items: flex-end; margin-top: -46px; position: relative; flex-wrap: wrap; margin-bottom: 16px; }
-.profile-avatar { width: 96px; height: 96px; border-radius: 20px; border: 5px solid white; object-fit: cover; background: white; box-shadow: 0 5px 18px #0f172a20; }
-.profile-name h2 { margin: 6px 0 4px; font-size: 24px; letter-spacing: -0.5px; }
-.profile-name p { margin: 0; color: var(--muted); font-size: 12.5px; }
-.profile-desc { font-size: 13.5px; line-height: 1.8; color: #475569; white-space: pre-line; margin: 14px 0 18px; }
-.section-title { font-size: 14px; font-weight: 800; margin: 20px 0 10px; color: var(--navy); }
-.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 9px; }
-.meta-item { background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; }
-.meta-item small { display: block; color: var(--muted); font-size: 10px; margin-bottom: 3px; }
-.meta-item strong { font-size: 12px; overflow-wrap: anywhere; }
-.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; }
-.contact {
-  min-height: 42px;
-  border-radius: 10px;
-  text-decoration: none;
+.estimator-header {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 10px;
-  background: var(--navy);
-  color: white;
   font-size: 12px;
   font-weight: 700;
+  color: #166534;
+  margin-bottom: 8px;
 }
+.estimator-result {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #14532d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.upload-box { border: 1.5px dashed #93b4f8; border-radius: 10px; padding: 11px; background: #f8faff; }
+.upload-box input { padding: 4px; border: 0; background: transparent; }
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.thumbs img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+.preview-pane { background: #f1f5f9; border: 1px solid var(--border); border-radius: 15px; padding: 16px; height: fit-content; position: sticky; top: 10px; }
+.preview-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: 800; color: var(--blue); margin-bottom: 12px; }
+.json-box { background: #0f172a; color: #7dd3fc; border-radius: 10px; padding: 12px; font: 10.5px/1.6 ui-monospace, monospace; white-space: pre-wrap; margin-top: 12px; max-height: 170px; overflow: auto; }
+
+.submit-btn { width: 100%; padding: 13px; background: var(--blue); color: white; border: 0; border-radius: 9px; font-weight: 700; font-size: 13.5px; }
+.submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* Profile & Details View */
+.profile-cover { height: 220px; width: 100%; object-fit: cover; background: #1e293b; display: block; }
+.profile-content { padding: 0 28px 28px; }
+.profile-identity { display: flex; gap: 16px; align-items: flex-end; margin-top: -46px; position: relative; flex-wrap: wrap; margin-bottom: 16px; }
+.profile-avatar { width: 92px; height: 92px; border-radius: 20px; border: 5px solid white; object-fit: cover; background: white; box-shadow: 0 5px 18px #0f172a20; }
+.profile-desc { font-size: 13.5px; line-height: 1.8; color: #475569; white-space: pre-line; margin: 14px 0 18px; }
+.section-title { font-size: 14px; font-weight: 800; margin: 18px 0 10px; color: var(--navy); }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
+.meta-item { background: #f8fafc; border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; }
+.meta-item small { display: block; color: var(--muted); font-size: 10px; margin-bottom: 3px; }
+.meta-item strong { font-size: 12px; }
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 9px; }
+.contact { min-height: 42px; border-radius: 10px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; background: var(--navy); color: white; font-size: 12px; font-weight: 700; border: 0; }
 .contact.call { background: var(--blue); }
 .contact.wa { background: var(--green); }
 .contact.ig { background: #c02673; }
-.contact.email { background: #475569; }
 .contact.web { background: var(--purple); }
 .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.gallery button { border: 0; padding: 0; background: #e2e8f0; border-radius: 11px; overflow: hidden; height: 135px; }
-.gallery img { width: 100%; height: 100%; object-fit: cover; transition: 0.2s; }
-.gallery button:hover img { transform: scale(1.04); }
+.gallery button { border: 0; padding: 0; background: #e2e8f0; border-radius: 11px; overflow: hidden; height: 130px; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Product Details Modal */
-.details-image { width: 100%; height: 230px; object-fit: cover; border-radius: 10px; margin-bottom: 16px; }
-.contact-actions { display: flex; gap: 10px; margin-top: 18px; }
-.contact-actions a {
+.details-image { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
+.contact-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.contact-actions a, .contact-actions button {
   flex: 1;
+  min-width: 120px;
   text-align: center;
-  padding: 13px 8px;
+  padding: 12px 10px;
   text-decoration: none;
   color: white;
   background: var(--green);
+  border: 0;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
 }
 .contact-actions a.call { background: var(--blue); }
+.contact-actions button.qr { background: var(--navy); }
 .contact-actions a.disabled { background: #94a3b8; pointer-events: none; }
 
-/* My Listings Dashboard */
+/* QR Poster Studio Modal */
+.poster-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+.poster-preview-wrap canvas {
+  max-width: 100%;
+  max-height: 62vh;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+/* My Listings */
 .my-listings-grid { display: grid; gap: 12px; }
 .my-listing-item {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
+  grid-template-columns: 82px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   border: 1px solid var(--border);
   border-radius: 11px;
   padding: 10px;
 }
-.my-listing-item img { width: 88px; height: 74px; object-fit: cover; border-radius: 8px; background: #e9eef6; }
-.my-listing-copy h3 { font-size: 13.5px; margin-bottom: 5px; }
-.my-listing-copy p { color: var(--muted); font-size: 11px; line-height: 1.55; }
-.my-listing-actions { display: flex; gap: 7px; flex-direction: column; }
+.my-listing-item img { width: 82px; height: 70px; object-fit: cover; border-radius: 8px; background: #e9eef6; }
+.my-listing-copy h3 { font-size: 13.5px; margin-bottom: 4px; }
+.my-listing-copy p { color: var(--muted); font-size: 11px; }
+.my-listing-actions { display: flex; gap: 6px; flex-direction: column; }
 .my-listing-actions button { border: 0; border-radius: 7px; padding: 7px 11px; font-size: 11px; font-weight: 700; }
 .edit-listing-btn { background: var(--blue-light); color: var(--blue); }
 .delete-listing-btn { background: #fee2e2; color: #b91c1c; }
 
-/* Lightbox & Auth */
 .lightbox { position: fixed; inset: 0; background: #050914ed; z-index: 80; display: none; align-items: center; justify-content: center; padding: 20px; }
 .lightbox.show { display: flex; }
 .lightbox img { max-width: min(100%, 1000px); max-height: 85vh; object-fit: contain; border-radius: 10px; }
 .lightbox button { position: absolute; top: 20px; right: 20px; }
-.auth-note { background: var(--blue-light); border: 1px solid #bfdbfe; color: #1e40af; padding: 10px 12px; border-radius: 8px; font-size: 11.5px; margin-bottom: 15px; }
+.auth-note { background: var(--blue-light); border: 1px solid #bfdbfe; color: #1e40af; padding: 10px 12px; border-radius: 8px; font-size: 11.5px; margin-bottom: 14px; }
 .auth-switch { margin-top: 14px; color: var(--muted); font-size: 12px; text-align: center; }
 .auth-switch button { border: 0; background: none; color: var(--blue); font-weight: 700; }
 
@@ -643,15 +716,9 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 550px) {
-  .navbar { min-height: 64px; }
   .brand { font-size: 18px; }
-  .nav-actions .btn { padding: 9px 10px; font-size: 11px; }
-  .hero { padding: 46px 0; }
-  .search-box { flex-wrap: wrap; }
-  .search-box input { flex-basis: 100%; }
-  .search-box button { width: 100%; padding: 12px; }
+  .nav-actions .btn { padding: 8px 10px; font-size: 11px; }
   .two-col { grid-template-columns: 1fr; gap: 0; }
-  .sell-banner { flex-direction: column; align-items: flex-start; padding: 24px; }
 }
 </style>
 </head>
@@ -662,18 +729,16 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
     <a href="#" class="brand">
       <div class="logo">
         <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 8h13l-3-3"/>
-          <path d="M20 16H7l3 3"/>
-          <path d="M17 8l3 3"/>
-          <path d="M7 16l-3-3"/>
+          <path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/><path d="M17 8l3 3"/><path d="M7 16l-3-3"/>
         </svg>
       </div>
       SWAPNEST
     </a>
 
     <div class="mode-switch-nav">
-      <button class="mode-tab active" data-mode="product" onclick="switchAppMode('product')">Buy &amp; Sell</button>
-      <button class="mode-tab" data-mode="service" onclick="switchAppMode('service')">Local Services</button>
+      <button class="mode-tab active" data-mode="product" onclick="switchAppMode('product')">🛍️ Buy &amp; Barter</button>
+      <button class="mode-tab" data-mode="service" onclick="switchAppMode('service')">✦ Local Services</button>
+      <button class="mode-tab" data-mode="demand" onclick="switchAppMode('demand')">🙋 Mujhe Chahiye</button>
     </div>
 
     <div class="nav-actions">
@@ -681,37 +746,52 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
       <button class="btn btn-outline" id="loginNavBtn" onclick="openAuth('login')">Login</button>
       <button class="btn btn-outline" id="logoutNavBtn" onclick="logoutUser()" hidden>Logout</button>
       <button class="btn btn-outline" onclick="openMyListings()">My Listings</button>
-      <button class="btn btn-blue" onclick="openBuilder()">+ Sell / List</button>
+      <button class="btn btn-blue" onclick="openBuilder()">+ Post / List</button>
     </div>
   </div>
 </header>
 
 <section class="hero">
   <div class="container hero-content">
-    <div class="eyebrow" id="heroEyebrow">YOUR LOCAL MARKETPLACE</div>
-    <h1 id="heroTitle">Discover. <span>Connect.</span><br>Exchange.</h1>
-    <p id="heroSubtitle">Find great products around you in Kurud &amp; Dhamtari. Connect directly with neighbors and exchange without middlemen.</p>
+    <div class="eyebrow" id="heroEyebrow">CIRCULAR HYPERLOCAL PLATFORM · KURUD &amp; DHAMTARI</div>
+    <h1 id="heroTitle">Discover. <span>Swap.</span><br>Connect Locally.</h1>
+    <p id="heroSubtitle">Buy, sell, or barter used goods, hire local DJs &amp; tiffin services, or post what you need in Hindi, Chhattisgarhi, or English.</p>
 
     <div class="hero-mode-bar">
-      <button class="hero-mode-btn active" data-mode="product" onclick="switchAppMode('product')">🛍️ Buy &amp; Sell Products</button>
-      <button class="hero-mode-btn" data-mode="service" onclick="switchAppMode('service')">✦ Local Services &amp; Businesses</button>
+      <button class="hero-mode-btn active" data-mode="product" onclick="switchAppMode('product')">🛍️ Buy &amp; Barter</button>
+      <button class="hero-mode-btn" data-mode="service" onclick="switchAppMode('service')">✦ Local Services</button>
+      <button class="hero-mode-btn" data-mode="demand" onclick="switchAppMode('demand')">🙋 Mujhe Chahiye (Wanted)</button>
     </div>
 
     <div class="search-box">
-      <input id="searchInput" type="search" placeholder="Search products, books, electronics, location..." aria-label="Search">
-      <button onclick="renderActiveFeed()">Search</button>
+      <input id="searchInput" type="search" placeholder="Search 'kitab', 'saikal', 'DJ', 'tiffin', 'Kurud'..." aria-label="Bilingual Smart Search">
+      <button type="button" class="voice-btn" id="voiceSearchBtn" title="Speak in Hindi or English" onclick="startVoiceSearch()">🎙️</button>
+      <button type="button" class="search-submit" onclick="renderActiveFeed()">Search</button>
     </div>
+    <div class="search-hint" id="searchHint">Bilingual Smart Search: Try Hindi/Chhattisgarhi words like <strong>kitab, pustak, saikal, khana, baaja, chitra</strong> or tap 🎙️ to speak.</div>
   </div>
 </section>
 
 <main class="container">
+  <!-- CIRCULAR AUTO-MATCH ALERT -->
+  <div class="match-banner" id="circularMatchBanner" hidden>
+    <div>
+      <h3 id="matchBannerTitle">🔄 Circular Matchmaking Alert!</h3>
+      <p id="matchBannerDesc"></p>
+    </div>
+    <button class="btn btn-green" type="button" onclick="switchAppMode('demand')">View Matches →</button>
+  </div>
+
   <!-- PRODUCT CATEGORIES -->
   <section id="productCategorySection">
     <div class="section-heading">
       <div>
         <h2>Explore Categories</h2>
-        <p>Discover pre-owned and local goods across categories.</p>
+        <p>Filter by category or barter-only exchange offers.</p>
       </div>
+      <label style="font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;background:white;padding:8px 12px;border-radius:9px;border:1px solid var(--border);cursor:pointer;">
+        <input type="checkbox" id="barterOnlyToggle" onchange="renderActiveFeed()"> 🔄 Show Barter / Exchange Only
+      </label>
     </div>
     <div class="categories" id="productCategories">
       <div class="category active" data-category="All" role="button" tabindex="0"><div class="category-icon">◈</div><h3>All Items</h3></div>
@@ -727,8 +807,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   <section id="serviceCategorySection" hidden>
     <div class="section-heading">
       <div>
-        <h2>Explore Local Services</h2>
-        <p>Hire DJs, tiffin makers, tutors, artists, and local specialists directly.</p>
+        <h2>Local Services &amp; Businesses</h2>
+        <p>Verified DJs, tiffin makers, artists, and tutors in Kurud &amp; Dhamtari.</p>
       </div>
     </div>
     <div class="service-filters" id="serviceCategories">
@@ -741,12 +821,23 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
     </div>
   </section>
 
+  <!-- DEMAND BOARD HEADER -->
+  <section id="demandHeaderSection" hidden>
+    <div class="section-heading">
+      <div>
+        <h2>🙋 Community Demand Board ("Mujhe Chahiye")</h2>
+        <p>Neighbors looking to buy or swap items right now. Have what they need? Connect on WhatsApp!</p>
+      </div>
+      <button class="btn btn-blue" onclick="openBuilder('demand')">+ Post What You Need</button>
+    </div>
+  </section>
+
   <!-- UNIFIED FEED -->
   <section id="listingsSection">
     <div class="section-heading">
       <div>
-        <h2 id="feedHeading">Latest Product Listings</h2>
-        <p id="feedSubheading">Explore recently added items in your area.</p>
+        <h2 id="feedHeading">Latest Product &amp; Barter Listings</h2>
+        <p id="feedSubheading">Explore recently added items around you.</p>
       </div>
       <p id="resultCount" style="color:var(--muted);font-size:12px;"></p>
     </div>
@@ -755,8 +846,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
 
   <section class="sell-banner">
     <div>
-      <h2 id="bannerTitle">Have something to sell or a service to offer?</h2>
-      <p id="bannerDesc">List your product or create a professional local business profile on SWAPNEST in under a minute.</p>
+      <h2>Sell, Barter, Offer a Service, or Post a Request</h2>
+      <p>Every listing automatically generates a printable QR poster &amp; WhatsApp Status card.</p>
     </div>
     <button class="btn btn-blue" onclick="openBuilder()">+ Create Listing / Profile →</button>
   </section>
@@ -766,11 +857,11 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   <div class="container footer-inner">
     <div>
       <div class="brand">SWAPNEST</div>
-      <p>Discover. Connect. Exchange.</p>
+      <p>Discover. Swap. Connect Locally.</p>
     </div>
     <div>
       <p>© 2026 SWAPNEST · Kurud, Dhamtari, Chhattisgarh.</p>
-      <p>Zero-commission local marketplace &amp; service directory.</p>
+      <p>RSBVP Innovation Model · Zero-Commission Circular Commerce.</p>
     </div>
   </div>
 </footer>
@@ -780,7 +871,7 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   <div class="modal-content">
     <button class="close" onclick="closeModal('authModal')" aria-label="Close">×</button>
     <h2 id="authHeading" style="margin-bottom:14px;">Welcome back</h2>
-    <div class="auth-note">Sign in to publish products, create a business profile, and manage your listings.</div>
+    <div class="auth-note">Sign in to publish products, barter offers, service profiles, or wanted requests.</div>
     <form id="authForm">
       <div class="form-group" id="authNameGroup" hidden>
         <label>Your Name</label>
@@ -804,23 +895,57 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   </div>
 </div>
 
-<!-- UNIFIED PRODUCT & SERVICE BUILDER MODAL -->
+<!-- UNIFIED BUILDER MODAL (PRODUCT / SERVICE / DEMAND) -->
 <div class="modal" id="builderModal">
   <div class="modal-content modal-wide" id="builderModalBox">
     <button class="close" onclick="closeModal('builderModal')" aria-label="Close">×</button>
     <div class="builder-grid single-col" id="builderGrid">
       <form id="listingForm">
-        <h2 id="builderTitle" style="font-size:21px;margin-bottom:6px;">List on SWAPNEST</h2>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Choose whether you are selling a physical product or building a local service profile.</p>
+        <h2 id="builderTitle" style="font-size:21px;margin-bottom:6px;">Post on SWAPNEST</h2>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Choose listing type below.</p>
 
         <div class="type-toggle" id="typeToggleRow">
-          <button type="button" class="type-btn active" data-type="product" onclick="setFormType('product')">🛍️ Sell a Product</button>
-          <button type="button" class="type-btn" data-type="service" onclick="setFormType('service')">✦ Service / Business Profile</button>
+          <button type="button" class="type-btn active" data-type="product" onclick="setFormType('product')">🛍️ Sell / Barter</button>
+          <button type="button" class="type-btn" data-type="service" onclick="setFormType('service')">✦ Service Profile</button>
+          <button type="button" class="type-btn" data-type="demand" onclick="setFormType('demand')">🙋 Mujhe Chahiye</button>
         </div>
 
         <div class="form-group">
           <label id="lblTitle">Product Name *</label>
           <input id="inTitle" required maxlength="80" placeholder="e.g., Class 11 Physics Reference Set" oninput="updateLivePreview()">
+        </div>
+
+        <!-- EXCHANGE MODE (PRODUCT ONLY) -->
+        <div id="barterFieldsBox">
+          <div class="two-col">
+            <div class="form-group">
+              <label>Deal Mode *</label>
+              <select id="inDealMode" onchange="toggleBarterInput()">
+                <option value="cash">Cash Only (₹)</option>
+                <option value="both">Cash OR Barter Exchange</option>
+                <option value="barter">Barter / Exchange Only</option>
+              </select>
+            </div>
+            <div class="form-group" id="barterWantGroup" hidden>
+              <label>What do you want in exchange? *</label>
+              <input id="inBarterWant" maxlength="90" placeholder="e.g., Class 11 Chemistry Book or Calculator">
+            </div>
+          </div>
+
+          <!-- SAHI DAAM FAIR-PRICE ESTIMATOR -->
+          <div class="estimator-box" id="priceEstimatorBox">
+            <div class="estimator-header">
+              <span>🧮 "Sahi Daam" Fair-Price Depreciation Calculator</span>
+              <span style="font-size:10.5px;font-weight:500;">Exponential Decay Model</span>
+            </div>
+            <div class="two-col">
+              <input id="estMrp" type="number" min="1" placeholder="Original MRP (₹) e.g. 800" oninput="calculateFairPrice()">
+              <input id="estMonths" type="number" min="0" max="120" placeholder="Age in months e.g. 10" oninput="calculateFairPrice()">
+            </div>
+            <div class="estimator-result" id="estimatorOutput">
+              <span>Enter MRP &amp; age to calculate recommended local resale range.</span>
+            </div>
+          </div>
         </div>
 
         <div class="two-col">
@@ -830,14 +955,14 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
           </div>
           <div class="form-group">
             <label>Category *</label>
-            <select id="inCategory" required onchange="updateLivePreview()"></select>
+            <select id="inCategory" required onchange="calculateFairPrice(); updateLivePreview();"></select>
           </div>
         </div>
 
         <div class="two-col">
-          <div class="form-group">
+          <div class="form-group" id="conditionGroup">
             <label id="lblCondition">Product Condition *</label>
-            <select id="inConditionSelect">
+            <select id="inConditionSelect" onchange="calculateFairPrice()">
               <option>New</option>
               <option>Like New</option>
               <option>Good</option>
@@ -853,17 +978,16 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
 
         <div class="form-group">
           <label id="lblDesc">Description *</label>
-          <textarea id="inDesc" required maxlength="1200" placeholder="Describe your product or service..." oninput="updateLivePreview()"></textarea>
+          <textarea id="inDesc" required maxlength="1200" placeholder="Describe details..." oninput="updateLivePreview()"></textarea>
         </div>
 
         <!-- SERVICE-ONLY FIELDS -->
         <div id="serviceExtraFields" hidden>
           <div class="form-group">
             <label>Business Highlights / Custom Specs (JSONB)</label>
-            <textarea id="inMeta" rows="3" maxlength="500" placeholder="Sound System: Dual 18-inch JBL&#10;Music: Bollywood / CG / EDM&#10;Coverage: Kurud & Dhamtari" oninput="updateLivePreview()"></textarea>
-            <small>One <code>Key: Value</code> pair per line. Stored in <code>listing_meta_json</code>.</small>
+            <textarea id="inMeta" rows="3" maxlength="500" placeholder="Sound System: Dual 18-inch JBL&#10;Music: Bollywood / CG / EDM" oninput="updateLivePreview()"></textarea>
+            <small>One <code>Key: Value</code> pair per line.</small>
           </div>
-
           <div class="two-col">
             <div class="form-group">
               <label>Business Logo / Profile Picture</label>
@@ -880,27 +1004,21 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
               </div>
             </div>
           </div>
-
           <div class="two-col">
             <div class="form-group">
               <label>Instagram Username (Optional)</label>
               <input id="inInstagram" maxlength="40" placeholder="@yourbusiness">
             </div>
             <div class="form-group">
-              <label>Business Email (Optional)</label>
-              <input id="inEmail" type="email" maxlength="100" placeholder="booking@example.com">
+              <label>Website / Menu Link (Optional)</label>
+              <input id="inWebsite" type="url" maxlength="300" placeholder="https://example.com">
             </div>
-          </div>
-
-          <div class="form-group">
-            <label>Website / Menu Link (Optional)</label>
-            <input id="inWebsite" type="url" maxlength="300" placeholder="https://example.com">
           </div>
         </div>
 
-        <!-- MAIN IMAGE (Product Photo OR Service Cover Banner) -->
-        <div class="form-group">
-          <label id="lblMainImage">Product Image (optional, auto-compressed to ~150 KB)</label>
+        <!-- MAIN IMAGE (Hidden for Demand Board) -->
+        <div class="form-group" id="mainImageGroup">
+          <label id="lblMainImage">Product Image (auto-compressed to ~150 KB WebP)</label>
           <div class="upload-box">
             <input id="inMainImage" type="file" accept="image/jpeg,image/png,image/webp">
             <div class="thumbs" id="mainThumb"></div>
@@ -909,7 +1027,7 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
 
         <div class="two-col">
           <div class="form-group">
-            <label id="lblSeller">Seller / Contact Name *</label>
+            <label>Your / Business Name *</label>
             <input id="inSeller" required maxlength="60" placeholder="Your name">
           </div>
           <div class="form-group">
@@ -921,7 +1039,7 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
         <button class="submit-btn" id="submitListingBtn" type="submit">Publish Listing</button>
       </form>
 
-      <!-- LIVE PREVIEW PANE (Visible when creating a Service Profile) -->
+      <!-- LIVE PREVIEW PANE (Service Profile) -->
       <aside class="preview-pane" id="servicePreviewPane" hidden>
         <div class="preview-label">Live Customer Card Preview</div>
         <div id="livePreviewCard"></div>
@@ -931,14 +1049,31 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 10px; }
   </div>
 </div>
 
+<!-- QR POSTER & WHATSAPP STATUS STUDIO MODAL -->
+<div class="modal" id="qrModal">
+  <div class="modal-content" style="width:min(640px,100%);">
+    <button class="close" onclick="closeModal('qrModal')" aria-label="Close">×</button>
+    <h2 style="margin-bottom:4px;">📲 Printable QR Poster &amp; WhatsApp Status Card</h2>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Download this offline-generated poster to print or share on WhatsApp Status. Scanning the QR opens this exact listing.</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="btn btn-blue" id="btnPosterFormat" type="button" onclick="renderPosterCanvas('poster')">🖨️ Printable Square Poster</button>
+      <button class="btn btn-light" id="btnStatusFormat" type="button" onclick="renderPosterCanvas('status')">📱 WhatsApp Status (1080×1920)</button>
+    </div>
+    <div class="poster-preview-wrap">
+      <canvas id="posterCanvas"></canvas>
+      <button class="btn btn-green" style="width:100%;padding:13px;" type="button" onclick="downloadPosterPNG()">⬇️ Download Image (PNG)</button>
+    </div>
+  </div>
+</div>
+
 <!-- MY LISTINGS MODAL -->
 <div class="modal" id="myListingsModal">
   <div class="modal-content" style="width:min(720px,100%);">
     <button class="close" onclick="closeModal('myListingsModal')" aria-label="Close">×</button>
-    <h2 style="margin-bottom:6px;">My Listings &amp; Profiles</h2>
-    <p style="color:var(--muted);font-size:12.5px;margin-bottom:16px;">Manage all products and business profiles you have published.</p>
+    <h2 style="margin-bottom:6px;">My Listings, Profiles &amp; Requests</h2>
+    <p style="color:var(--muted);font-size:12.5px;margin-bottom:16px;">Manage everything you have published on SWAPNEST.</p>
     <div id="myListingsGrid" class="my-listings-grid"></div>
-    <button class="submit-btn" style="margin-top:16px;" type="button" onclick="closeModal('myListingsModal'); openBuilder();">+ Add Another Product or Service</button>
+    <button class="submit-btn" style="margin-top:16px;" type="button" onclick="closeModal('myListingsModal'); openBuilder();">+ Add New Listing</button>
   </div>
 </div>
 
@@ -964,13 +1099,33 @@ const CLOUDINARY_UPLOAD_PRESET = "swapnest_unsigned";
 const PRODUCT_CATEGORIES = ["Electronics", "Vehicles", "Fashion", "Furniture", "Books", "Other"];
 const SERVICE_CATEGORIES = ["Events & DJ", "Food & Tiffin", "Art & Custom", "Education", "Other"];
 
+// Bilingual Hindi / Chhattisgarhi -> English Smart Search Dictionary
+const BILINGUAL_SYNONYMS = {
+  kitab: ["books", "book", "ncert", "guide", "notes", "copy"],
+  pustak: ["books", "book", "ncert"],
+  saikal: ["vehicles", "cycle", "bicycle", "bike"],
+  gadi: ["vehicles", "bike", "scooter", "car", "cycle"],
+  baaja: ["events & dj", "dj", "sound", "speaker", "music"],
+  dj: ["events & dj", "sound", "music", "wedding"],
+  khana: ["food & tiffin", "tiffin", "meal", "snacks", "catering"],
+  nashta: ["food & tiffin", "snacks", "samosa", "poha"],
+  chitra: ["art & custom", "painting", "portrait", "sketch"],
+  kapda: ["fashion", "clothes", "shirt", "saree", "shoes"],
+  kursi: ["furniture", "chair", "table", "bed", "study"],
+  mez: ["furniture", "table", "desk"],
+  mobile: ["electronics", "phone", "charger", "earphone", "laptop"],
+  padhai: ["education", "books", "tutor", "coaching"]
+};
+
 let allListings = [];
 let currentUser = null;
-let appMode = "product"; // "product" | "service"
+let appMode = "product"; // "product" | "service" | "demand"
 let activeCategory = "All";
 let formType = "product";
 let editingId = null;
 let authMode = "login";
+let activePosterItem = null;
+let currentPosterFormat = "poster";
 
 let mediaFiles = { main: null, logo: null, portfolio: [] };
 let existingMedia = { main: "", logo: "", portfolio: [] };
@@ -1000,6 +1155,108 @@ function getMeta(item) {
   return item?.listing_meta_json && typeof item.listing_meta_json === "object"
     ? item.listing_meta_json
     : {};
+}
+
+// --- BILINGUAL SMART SEARCH EXPANSION ---
+function expandBilingualQuery(rawQuery) {
+  const tokens = rawQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const expanded = new Set(tokens);
+  tokens.forEach(tok => {
+    if (BILINGUAL_SYNONYMS[tok]) {
+      BILINGUAL_SYNONYMS[tok].forEach(syn => expanded.add(syn));
+    }
+    Object.entries(BILINGUAL_SYNONYMS).forEach(([key, syns]) => {
+      if (syns.includes(tok)) expanded.add(key);
+    });
+  });
+  return Array.from(expanded);
+}
+
+function startVoiceSearch() {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    return alert("Voice search is supported in Chrome / Edge / Android browsers.");
+  }
+  const btn = document.getElementById("voiceSearchBtn");
+  const recognition = new SpeechRec();
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  btn.classList.add("listening");
+  recognition.onresult = event => {
+    const spoken = event.results[0][0].transcript;
+    document.getElementById("searchInput").value = spoken;
+    renderActiveFeed();
+  };
+  recognition.onerror = () => btn.classList.remove("listening");
+  recognition.onend = () => btn.classList.remove("listening");
+  recognition.start();
+}
+
+// --- CIRCULAR MATCHMAKING ENGINE ---
+function tokenizeText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(w => w.length > 2 && !["for", "and", "the", "with", "under", "kurud", "dhamtari", "need", "want"].includes(w));
+}
+
+function findCircularMatches(item) {
+  const type = item.listing_type || "product";
+  const meta = getMeta(item);
+  const itemTokens = new Set(tokenizeText(`${item.title} ${item.category} ${item.description}`));
+  const wantTokens = new Set(tokenizeText(meta.barterWant || ""));
+
+  return allListings.filter(other => {
+    if (other.id === item.id) return false;
+    const otherType = other.listing_type || "product";
+    const otherMeta = getMeta(other);
+    const otherOfferTokens = tokenizeText(`${other.title} ${other.category} ${other.description}`);
+
+    // Case 1: Product matches a Wanted Request ("Mujhe Chahiye")
+    if (type === "product" && otherType === "demand") {
+      return otherOfferTokens.some(t => itemTokens.has(t));
+    }
+    if (type === "demand" && otherType === "product") {
+      return otherOfferTokens.some(t => itemTokens.has(t));
+    }
+    // Case 2: Two Barter items want what the other is offering
+    if (type === "product" && otherType === "product" && wantTokens.size > 0) {
+      return otherOfferTokens.some(t => wantTokens.has(t));
+    }
+    return false;
+  });
+}
+
+// --- SAHI DAAM DEPRECIATION CALCULATOR ---
+function calculateFairPrice() {
+  const mrp = Number(document.getElementById("estMrp").value);
+  const months = Number(document.getElementById("estMonths").value);
+  const out = document.getElementById("estimatorOutput");
+  if (!mrp || mrp <= 0 || Number.isNaN(months) || months < 0) {
+    out.innerHTML = `<span>Enter MRP &amp; age to calculate recommended local resale range.</span>`;
+    return;
+  }
+
+  const cat = document.getElementById("inCategory").value;
+  const cond = document.getElementById("inConditionSelect").value;
+
+  // Monthly decay rate k by category
+  const decayRates = { Books: 0.025, Furniture: 0.018, Vehicles: 0.022, Electronics: 0.042, Fashion: 0.045, Other: 0.03 };
+  const condMultipliers = { "New": 0.92, "Like New": 0.85, "Good": 0.72, "Used": 0.55 };
+
+  const k = decayRates[cat] || 0.03;
+  const cFactor = condMultipliers[cond] || 0.75;
+  const fairMid = Math.max(20, Math.round(mrp * Math.exp(-k * months) * cFactor));
+  const low = Math.round(fairMid * 0.9);
+  const high = Math.round(fairMid * 1.1);
+
+  out.innerHTML = `
+    <span>Recommended Kurud Resale: <strong>₹${low.toLocaleString("en-IN")} – ₹${high.toLocaleString("en-IN")}</strong></span>
+    <button type="button" class="btn btn-green" style="padding:5px 10px;font-size:11px;" onclick="document.getElementById('inPrice').value=${fairMid}">Apply ₹${fairMid}</button>
+  `;
 }
 
 // --- AUTH ---
@@ -1071,7 +1328,7 @@ function requireLogin() {
   return false;
 }
 
-// --- MODE SWITCHING (PRODUCTS VS SERVICES) ---
+// --- MODE SWITCHING ---
 function switchAppMode(mode) {
   appMode = mode;
   activeCategory = "All";
@@ -1080,31 +1337,27 @@ function switchAppMode(mode) {
     btn.classList.toggle("active", btn.dataset.mode === mode);
   });
 
-  const isService = mode === "service";
-  document.getElementById("productCategorySection").hidden = isService;
-  document.getElementById("serviceCategorySection").hidden = !isService;
+  document.getElementById("productCategorySection").hidden = mode !== "product";
+  document.getElementById("serviceCategorySection").hidden = mode !== "service";
+  document.getElementById("demandHeaderSection").hidden = mode !== "demand";
 
   document.querySelectorAll("#productCategories .category").forEach(c => c.classList.toggle("active", c.dataset.category === "All"));
   document.querySelectorAll("#serviceCategories .pill").forEach(p => p.classList.toggle("active", p.dataset.category === "All"));
 
-  document.getElementById("heroEyebrow").textContent = isService ? "SWAPNEST LOCAL SERVICES" : "YOUR LOCAL MARKETPLACE";
-  document.getElementById("heroTitle").innerHTML = isService
-    ? "Local talent.<br><span>Professional</span> presence."
-    : "Discover. <span>Connect.</span><br>Exchange.";
-  document.getElementById("heroSubtitle").textContent = isService
-    ? "Discover DJs, tiffin & food makers, tutors, artists, and local businesses in Kurud & Dhamtari."
-    : "Find great products around you in Kurud & Dhamtari. Connect directly with neighbors and exchange without middlemen.";
-  document.getElementById("searchInput").placeholder = isService
-    ? "Search DJs, food stalls, tutors, artists, location..."
-    : "Search products, books, electronics, location...";
-
-  document.getElementById("feedHeading").textContent = isService ? "Local Service Providers" : "Latest Product Listings";
-  document.getElementById("feedSubheading").textContent = isService
-    ? "Explore verified local businesses, view portfolios, and enquire directly."
-    : "Explore recently added items in your area.";
-
   const grid = document.getElementById("feedGrid");
-  grid.className = isService ? "services-grid" : "products";
+  if (mode === "service") {
+    grid.className = "services-grid";
+    document.getElementById("feedHeading").textContent = "Local Service Providers";
+    document.getElementById("feedSubheading").textContent = "Explore verified local businesses, view portfolios, and enquire directly.";
+  } else if (mode === "demand") {
+    grid.className = "demand-grid";
+    document.getElementById("feedHeading").textContent = "Active Buyer & Barter Requests";
+    document.getElementById("feedSubheading").textContent = "Respond to neighbors looking for specific items.";
+  } else {
+    grid.className = "products";
+    document.getElementById("feedHeading").textContent = "Latest Product & Barter Listings";
+    document.getElementById("feedSubheading").textContent = "Buy with cash or propose a direct item swap.";
+  }
   renderActiveFeed();
 }
 
@@ -1120,17 +1373,37 @@ async function loadListings() {
     return;
   }
   allListings = data || [];
+  updateCircularMatchBanner();
   renderActiveFeed();
+
+  // Deep-link support when someone scans a QR poster (?item=ID)
+  const params = new URLSearchParams(window.location.search);
+  const sharedId = Number(params.get("item"));
+  if (sharedId && allListings.some(x => x.id === sharedId)) {
+    showDetails(sharedId);
+  }
+}
+
+function updateCircularMatchBanner() {
+  const banner = document.getElementById("circularMatchBanner");
+  let totalMatches = 0;
+  allListings.forEach(item => {
+    if ((item.listing_type || "product") === "demand" && findCircularMatches(item).length > 0) {
+      totalMatches++;
+    }
+  });
+  if (totalMatches > 0) {
+    banner.hidden = false;
+    document.getElementById("matchBannerDesc").textContent = `${totalMatches} wanted request(s) on the Demand Board match items currently listed on SWAPNEST!`;
+  } else {
+    banner.hidden = true;
+  }
 }
 
 function renderServiceCardHTML(biz, isPreview = false) {
   const meta = getMeta(biz);
-  const specs = meta.specs && typeof meta.specs === "object" ? meta.specs : meta;
-  const chips = Object.entries(specs)
-    .filter(([k, v]) => !["logo", "portfolio", "rateUnit", "instagram", "email", "website", "specs"].includes(k) && v)
-    .slice(0, 3)
-    .map(([k, v]) => `<span class="chip">${esc(k)}: ${esc(v)}</span>`)
-    .join("");
+  const specs = meta.specs && typeof meta.specs === "object" ? meta.specs : {};
+  const chips = Object.entries(specs).slice(0, 3).map(([k, v]) => `<span class="chip">${esc(k)}: ${esc(v)}</span>`).join("");
 
   const cover = safeUrl(biz.image) || "https://placehold.co/900x400/1e293b/ffffff?text=SWAPNEST+SERVICE";
   const logo = safeUrl(meta.logo) || "https://placehold.co/200x200/e2e8f0/334155?text=Logo";
@@ -1149,16 +1422,17 @@ function renderServiceCardHTML(biz, isPreview = false) {
           <h3>${esc(biz.title)}</h3>
           <div class="biz-location">⌖ ${esc(biz.location)}</div>
         </div>
-        <p class="biz-desc-snippet">${esc((biz.description || "").slice(0, 105))}${(biz.description || "").length > 105 ? "…" : ""}</p>
+        <p class="biz-desc-snippet">${esc((biz.description || "").slice(0, 100))}${(biz.description || "").length > 100 ? "…" : ""}</p>
         <div class="chips">${chips}</div>
         <div class="biz-bottom">
           <div class="biz-rate">
             ₹${Number(biz.price || 0).toLocaleString("en-IN")}
             <small>${esc(rateUnit)}</small>
           </div>
-          <button class="btn btn-dark" type="button" ${isPreview ? "disabled" : `onclick="showDetails(${Number(biz.id)})"`}>
-            View profile ↗
-          </button>
+          <div style="display:flex;gap:6px;">
+            ${isPreview ? "" : `<button class="qr-mini-btn" type="button" title="QR Poster" onclick="openQrStudio(${Number(biz.id)})">QR</button>`}
+            <button class="btn btn-dark" type="button" ${isPreview ? "disabled" : `onclick="showDetails(${Number(biz.id)})"`}>View ↗</button>
+          </div>
         </div>
       </div>
     </article>
@@ -1167,50 +1441,100 @@ function renderServiceCardHTML(biz, isPreview = false) {
 
 function renderProductCardHTML(p) {
   const img = safeUrl(p.image) || "https://placehold.co/600x400?text=SWAPNEST";
+  const meta = getMeta(p);
+  const dealMode = meta.dealMode || "cash";
+  const matches = findCircularMatches(p);
+
+  const barterBadge = dealMode === "barter"
+    ? `<span class="barter-badge">🔄 BARTER ONLY</span>`
+    : (dealMode === "both" ? `<span class="barter-badge">🔄 CASH / SWAP</span>` : "");
+
   return `
     <article class="product-card">
       <div class="product-image">
         <img src="${esc(img)}" alt="${esc(p.title)}" loading="lazy" onerror="this.src='https://placehold.co/600x400?text=SWAPNEST'">
-        <span class="condition">${esc(p.condition)}</span>
+        <div class="badge-stack">
+          <span class="condition">${esc(p.condition)}</span>
+          ${barterBadge}
+        </div>
       </div>
       <div class="product-info">
+        ${matches.length ? `<span class="match-badge">✨ ${matches.length} Demand Match Found!</span>` : ""}
         <h3>${esc(p.title)}</h3>
-        <div class="price">₹${Number(p.price).toLocaleString("en-IN")}</div>
+        <div class="price">${dealMode === "barter" ? "Exchange / Swap" : `₹${Number(p.price).toLocaleString("en-IN")}`}</div>
+        ${meta.barterWant ? `<div class="barter-want"><strong>Wants:</strong> ${esc(meta.barterWant)}</div>` : ""}
         <div class="product-meta">
           <span>${esc(p.location)}</span>
           <span>${esc(p.category)}</span>
         </div>
-        <button class="view-btn" onclick="showDetails(${Number(p.id)})">View Details →</button>
+        <div class="card-btn-row">
+          <button class="view-btn" onclick="showDetails(${Number(p.id)})">Details →</button>
+          <button class="qr-mini-btn" title="Generate QR Poster" onclick="openQrStudio(${Number(p.id)})">QR Poster</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderDemandCardHTML(d) {
+  const digits = phoneDigits(d.phone);
+  const matches = findCircularMatches(d);
+  const waText = encodeURIComponent(`Hi ${d.seller || ""}, I saw your "Mujhe Chahiye" request for "${d.title}" on SWAPNEST and I have this item!`);
+  const waLink = digits ? `https://wa.me/${digits}?text=${waText}` : "#";
+
+  return `
+    <article class="demand-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span class="demand-tag">🙋 WANTED · ${esc(d.category)}</span>
+        <span style="font-size:11px;color:var(--muted);">⌖ ${esc(d.location)}</span>
+      </div>
+      <h3>${esc(d.title)}</h3>
+      <p>${esc(d.description)}</p>
+      <div class="demand-budget">Budget / Offer: ₹${Number(d.price || 0).toLocaleString("en-IN")}</div>
+      ${matches.length ? `<div style="background:#dcfce7;color:#166534;padding:7px 10px;border-radius:8px;font-size:11.5px;font-weight:700;">✨ Circular Match: "${esc(matches[0].title)}" is available!</div>` : ""}
+      <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;">
+        <a class="btn btn-green" style="flex:1;text-decoration:none;${digits ? "" : "opacity:0.5;pointer-events:none;"}" href="${waLink}" target="_blank" rel="noopener noreferrer">💬 I Have This (WhatsApp)</a>
+        <button class="qr-mini-btn" onclick="openQrStudio(${Number(d.id)})">QR</button>
       </div>
     </article>
   `;
 }
 
 function renderActiveFeed() {
-  const q = document.getElementById("searchInput").value.toLowerCase().trim();
-  const modeItems = allListings.filter(item => {
-    const type = item.listing_type || "product";
-    return type === appMode;
-  });
+  const rawQuery = document.getElementById("searchInput").value;
+  const expandedTokens = expandBilingualQuery(rawQuery);
+  const barterOnly = document.getElementById("barterOnlyToggle")?.checked;
+
+  const modeItems = allListings.filter(item => (item.listing_type || "product") === appMode);
 
   const filtered = modeItems.filter(item => {
+    const meta = getMeta(item);
+    if (appMode === "product" && barterOnly) {
+      if ((meta.dealMode || "cash") === "cash") return false;
+    }
     const matchesCat = activeCategory === "All" || item.category === activeCategory;
-    const metaText = JSON.stringify(getMeta(item));
-    const searchable = `${item.title} ${item.category} ${item.location} ${item.description} ${metaText}`.toLowerCase();
-    return matchesCat && searchable.includes(q);
+    if (!matchesCat) return false;
+    if (!expandedTokens.length) return true;
+
+    const haystack = `${item.title} ${item.category} ${item.location} ${item.description} ${JSON.stringify(meta)}`.toLowerCase();
+    return expandedTokens.some(tok => haystack.includes(tok));
   });
 
-  document.getElementById("resultCount").textContent = `Showing ${filtered.length} ${appMode === "service" ? "services" : "items"}`;
+  document.getElementById("resultCount").textContent = `Showing ${filtered.length} result(s)`;
   const grid = document.getElementById("feedGrid");
 
   if (!filtered.length) {
-    grid.innerHTML = `<div class="empty">No ${appMode === "service" ? "service providers" : "products"} found. Be the first to add one!</div>`;
+    grid.innerHTML = `<div class="empty">No matching entries found. Try another Hindi/English keyword or post one!</div>`;
     return;
   }
 
-  grid.innerHTML = appMode === "service"
-    ? filtered.map(item => renderServiceCardHTML(item)).join("")
-    : filtered.map(item => renderProductCardHTML(item)).join("");
+  if (appMode === "service") {
+    grid.innerHTML = filtered.map(item => renderServiceCardHTML(item)).join("");
+  } else if (appMode === "demand") {
+    grid.innerHTML = filtered.map(item => renderDemandCardHTML(item)).join("");
+  } else {
+    grid.innerHTML = filtered.map(item => renderProductCardHTML(item)).join("");
+  }
 }
 
 document.getElementById("searchInput").addEventListener("input", renderActiveFeed);
@@ -1233,7 +1557,7 @@ document.getElementById("serviceCategories").addEventListener("click", e => {
   renderActiveFeed();
 });
 
-// --- IMAGE COMPRESSION (~150 KB WEBP) & CLOUDINARY UPLOAD ---
+// --- IMAGE COMPRESSION (~150 KB WEBP) & CLOUDINARY ---
 async function compressImage(file, maxWidth = 1280, targetBytes = 150 * 1024) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -1284,10 +1608,21 @@ async function uploadToCloudinary(file, maxWidth = 1280) {
   return data.secure_url;
 }
 
-// --- UNIFIED BUILDER FORM & LIVE PREVIEW ---
+// --- BUILDER FORM ---
+function toggleBarterInput() {
+  const mode = document.getElementById("inDealMode").value;
+  const wantGroup = document.getElementById("barterWantGroup");
+  const wantInput = document.getElementById("inBarterWant");
+  const showWant = mode === "barter" || mode === "both";
+  wantGroup.hidden = !showWant;
+  wantInput.required = showWant;
+}
+
 function setFormType(type) {
   formType = type;
   const isService = type === "service";
+  const isDemand = type === "demand";
+  const isProduct = type === "product";
 
   document.querySelectorAll("#typeToggleRow .type-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.type === type);
@@ -1299,20 +1634,33 @@ function setFormType(type) {
   grid.classList.toggle("single-col", !isService);
   document.getElementById("servicePreviewPane").hidden = !isService;
   document.getElementById("serviceExtraFields").hidden = !isService;
+  document.getElementById("barterFieldsBox").hidden = !isProduct;
+  document.getElementById("mainImageGroup").hidden = isDemand;
+  document.getElementById("conditionGroup").hidden = isDemand;
 
-  document.getElementById("lblTitle").textContent = isService ? "Business / Brand Name *" : "Product Name *";
-  document.getElementById("inTitle").placeholder = isService ? "e.g., DJ Roshan Sound & Lights" : "e.g., Class 11 Physics Reference Set";
-  document.getElementById("lblPrice").textContent = isService ? "Starting Price (INR) *" : "Price (INR) *";
+  document.getElementById("lblTitle").textContent = isService
+    ? "Business / Brand Name *"
+    : (isDemand ? "What item do you need? *" : "Product Name *");
+  document.getElementById("inTitle").placeholder = isService
+    ? "e.g., DJ Roshan Sound & Lights"
+    : (isDemand ? "e.g., Need Class 11 NCERT Chemistry Book" : "e.g., Class 11 Physics Reference Set");
+
+  document.getElementById("lblPrice").textContent = isService
+    ? "Starting Price (INR) *"
+    : (isDemand ? "Max Budget / Swap Value (INR) *" : "Price (INR) *");
+
   document.getElementById("lblCondition").textContent = isService ? "Price Unit / Schedule *" : "Product Condition *";
-  document.getElementById("inConditionSelect").hidden = isService;
+  document.getElementById("inConditionSelect").hidden = !isProduct;
   document.getElementById("inRateUnit").hidden = !isService;
   document.getElementById("inRateUnit").required = isService;
+
   document.getElementById("lblMainImage").textContent = isService
-    ? "Cover / Banner Image (optional, auto-compressed to ~150 KB)"
-    : "Product Image (optional, auto-compressed to ~150 KB)";
+    ? "Cover / Banner Image (auto-compressed to ~150 KB)"
+    : "Product Image (auto-compressed to ~150 KB)";
+
   document.getElementById("submitListingBtn").textContent = editingId
     ? "Save Changes"
-    : (isService ? "Publish Business Profile" : "Publish Listing");
+    : (isService ? "Publish Business Profile" : (isDemand ? "Post Wanted Request" : "Publish Listing"));
 
   const cats = isService ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES;
   const catSelect = document.getElementById("inCategory");
@@ -1320,6 +1668,7 @@ function setFormType(type) {
   catSelect.innerHTML = `<option value="">Select category</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
   if (cats.includes(currentVal)) catSelect.value = currentVal;
 
+  toggleBarterInput();
   updateLivePreview();
 }
 
@@ -1393,7 +1742,8 @@ function openBuilder(defaultType = appMode) {
   existingMedia = { main: "", logo: "", portfolio: [] };
   document.getElementById("listingForm").reset();
   ["mainThumb", "logoThumb", "portfolioThumb"].forEach(id => document.getElementById(id).innerHTML = "");
-  document.getElementById("builderTitle").textContent = "List on SWAPNEST";
+  document.getElementById("estimatorOutput").innerHTML = `<span>Enter MRP &amp; age to calculate recommended local resale range.</span>`;
+  document.getElementById("builderTitle").textContent = "Post on SWAPNEST";
   document.getElementById("typeToggleRow").hidden = false;
   document.getElementById("inSeller").value = currentUser?.user_metadata?.name || "";
   setFormType(defaultType);
@@ -1423,14 +1773,24 @@ document.getElementById("listingForm").addEventListener("submit", async function
   btn.textContent = "Compressing & Saving...";
 
   try {
-    const mainImageUrl = mediaFiles.main
-      ? await uploadToCloudinary(mediaFiles.main, 1280)
-      : (existingMedia.main || "https://placehold.co/600x400?text=SWAPNEST");
+    let mainImageUrl = "https://placehold.co/600x400?text=SWAPNEST";
+    if (formType !== "demand") {
+      mainImageUrl = mediaFiles.main
+        ? await uploadToCloudinary(mediaFiles.main, 1280)
+        : (existingMedia.main || mainImageUrl);
+    }
 
     let metaJson = {};
     let conditionVal = document.getElementById("inConditionSelect").value;
 
-    if (formType === "service") {
+    if (formType === "product") {
+      const dealMode = document.getElementById("inDealMode").value;
+      const barterWant = document.getElementById("inBarterWant").value.trim();
+      metaJson = { dealMode, barterWant };
+    } else if (formType === "demand") {
+      conditionVal = "Wanted";
+      metaJson = { requestType: "demand" };
+    } else if (formType === "service") {
       const logoUrl = mediaFiles.logo ? await uploadToCloudinary(mediaFiles.logo, 600) : existingMedia.logo;
       const portfolioUrls = mediaFiles.portfolio.length
         ? await Promise.all(mediaFiles.portfolio.map(f => uploadToCloudinary(f, 1100)))
@@ -1442,7 +1802,6 @@ document.getElementById("listingForm").addEventListener("submit", async function
         rateUnit,
         logo: logoUrl,
         instagram: document.getElementById("inInstagram").value.replace(/^@/, "").trim(),
-        email: document.getElementById("inEmail").value.trim(),
         website,
         portfolio: portfolioUrls,
         specs: parseMetaLines(document.getElementById("inMeta").value)
@@ -1479,7 +1838,7 @@ document.getElementById("listingForm").addEventListener("submit", async function
     alert(err.message || "Failed to save.");
   } finally {
     btn.disabled = false;
-    btn.textContent = formType === "service" ? "Publish Business Profile" : "Publish Listing";
+    btn.textContent = "Publish Listing";
   }
 });
 
@@ -1488,35 +1847,47 @@ function showDetails(id) {
   const item = allListings.find(x => x.id === id);
   if (!item) return;
 
-  const isService = (item.listing_type || "product") === "service";
+  const type = item.listing_type || "product";
   const box = document.getElementById("detailsContent");
   const digits = phoneDigits(item.phone);
+  const meta = getMeta(item);
+  const matches = findCircularMatches(item);
 
-  if (!isService) {
+  if (type !== "service") {
     box.className = "modal-content";
     const callLink = digits ? `tel:+${digits}` : "#";
-    const waText = encodeURIComponent(`Hi, I saw "${item.title}" on SWAPNEST and want to know more.`);
-    const waLink = digits ? `https://wa.me/${digits}?text=${waText}` : "#";
+    const dealMode = meta.dealMode || "cash";
+    const waPrompt = dealMode === "barter"
+      ? `Hi, I saw your Barter listing "${item.title}" on SWAPNEST and want to propose an exchange!`
+      : `Hi, I saw "${item.title}" on SWAPNEST and want to know more.`;
+    const waLink = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(waPrompt)}` : "#";
+
+    const matchHtml = matches.length
+      ? `<div style="background:#ecfdf5;border:1px solid #86efac;padding:10px 12px;border-radius:9px;margin:12px 0;font-size:12px;color:#065f46;">
+          <strong>🔄 Circular Match Found:</strong> Matches "${esc(matches[0].title)}" (${esc(matches[0].seller)})!
+        </div>`
+      : "";
 
     box.innerHTML = `
       <button class="close" onclick="closeModal('detailsModal')">×</button>
-      <img class="details-image" src="${esc(safeUrl(item.image) || "https://placehold.co/600x400?text=SWAPNEST")}" alt="${esc(item.title)}">
+      ${type === "product" ? `<img class="details-image" src="${esc(safeUrl(item.image) || "https://placehold.co/600x400?text=SWAPNEST")}" alt="${esc(item.title)}">` : ""}
       <div class="condition" style="position:static;display:inline-block">${esc(item.condition)}</div>
-      <h2 style="margin-top:12px">${esc(item.title)}</h2>
-      <div class="price">₹${Number(item.price).toLocaleString("en-IN")}</div>
-      <p style="font-size:13px;line-height:1.8;color:#64748b">${esc(item.description)}</p>
-      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
-      <p style="font-size:13px;margin-bottom:8px"><strong>Seller:</strong> ${esc(item.seller)}</p>
-      <p style="font-size:13px;margin-bottom:8px"><strong>Location:</strong> ${esc(item.location)}</p>
-      <p style="font-size:13px;margin-bottom:8px"><strong>Category:</strong> ${esc(item.category)}</p>
+      <h2 style="margin-top:10px">${esc(item.title)}</h2>
+      <div class="price">${dealMode === "barter" ? "Barter / Exchange Only" : `₹${Number(item.price).toLocaleString("en-IN")}`}</div>
+      ${meta.barterWant ? `<div class="barter-want"><strong>Looking in Exchange for:</strong> ${esc(meta.barterWant)}</div>` : ""}
+      ${matchHtml}
+      <p style="font-size:13px;line-height:1.75;color:#64748b">${esc(item.description)}</p>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
+      <p style="font-size:12.5px;margin-bottom:6px"><strong>Posted by:</strong> ${esc(item.seller)}</p>
+      <p style="font-size:12.5px;margin-bottom:6px"><strong>Location:</strong> ${esc(item.location)}</p>
       <div class="contact-actions">
-        <a class="call ${digits ? "" : "disabled"}" href="${callLink}">Call Seller</a>
-        <a class="${digits ? "" : "disabled"}" href="${waLink}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="call ${digits ? "" : "disabled"}" href="${callLink}">📞 Call</a>
+        <a class="${digits ? "" : "disabled"}" href="${waLink}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
+        <button class="qr" type="button" onclick="closeModal('detailsModal'); openQrStudio(${Number(item.id)})">📲 QR Poster</button>
       </div>
     `;
   } else {
     box.className = "modal-content modal-wide";
-    const meta = getMeta(item);
     const cover = safeUrl(item.image) || "https://placehold.co/1100x450/1e293b/ffffff?text=SWAPNEST+SERVICE";
     const logo = safeUrl(meta.logo) || "https://placehold.co/240x240/e2e8f0/334155?text=Logo";
     const specs = meta.specs && typeof meta.specs === "object" ? meta.specs : {};
@@ -1526,19 +1897,17 @@ function showDetails(id) {
     const contacts = [];
     if (digits.length >= 10) {
       contacts.push(`<a class="contact call" href="tel:+${digits}">☎ Call Business</a>`);
-      contacts.push(`<a class="contact wa" href="https://wa.me/${digits}?text=${waText}" target="_blank" rel="noopener noreferrer">◉ WhatsApp Inquiry</a>`);
+      contacts.push(`<a class="contact wa" href="https://wa.me/${digits}?text=${waText}" target="_blank" rel="noopener noreferrer">◉ WhatsApp</a>`);
     }
     const insta = String(meta.instagram || "").replace(/^@/, "").trim();
     if (insta && /^[A-Za-z0-9._]{1,30}$/.test(insta)) {
       contacts.push(`<a class="contact ig" href="https://www.instagram.com/${encodeURIComponent(insta)}/" target="_blank" rel="noopener noreferrer">◎ Instagram</a>`);
     }
-    if (meta.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(meta.email)) {
-      contacts.push(`<a class="contact email" href="mailto:${esc(meta.email)}">✉ Email</a>`);
-    }
     const web = safeUrl(meta.website, true);
     if (web) {
       contacts.push(`<a class="contact web" href="${esc(web)}" target="_blank" rel="noopener noreferrer">↗ Website / Menu</a>`);
     }
+    contacts.push(`<button class="contact" type="button" onclick="closeModal('detailsModal'); openQrStudio(${Number(item.id)})">📲 QR Poster</button>`);
 
     const specHtml = Object.entries(specs)
       .map(([k, v]) => `<div class="meta-item"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`)
@@ -1550,21 +1919,147 @@ function showDetails(id) {
       <div class="profile-content">
         <div class="profile-identity">
           <img class="profile-avatar" src="${esc(logo)}" alt="Logo">
-          <div class="profile-name">
+          <div>
             <span class="chip">${esc(item.category)}</span>
             <span class="chip">✦ Professional Profile</span>
-            <h2>${esc(item.title)}</h2>
-            <p>⌖ ${esc(item.location)} · Starting at <strong>₹${Number(item.price).toLocaleString("en-IN")}</strong> (${esc(meta.rateUnit || item.condition)})</p>
+            <h2 style="margin:6px 0 4px;">${esc(item.title)}</h2>
+            <p style="font-size:12.5px;color:var(--muted);">⌖ ${esc(item.location)} · Starting at <strong>₹${Number(item.price).toLocaleString("en-IN")}</strong> (${esc(meta.rateUnit || item.condition)})</p>
           </div>
         </div>
         <p class="profile-desc">${esc(item.description)}</p>
         ${specHtml ? `<h3 class="section-title">Business Details &amp; Specs</h3><div class="meta-grid">${specHtml}</div>` : ""}
-        ${contacts.length ? `<h3 class="section-title">Connect with ${esc(item.seller || item.title)}</h3><div class="contact-grid">${contacts.join("")}</div>` : ""}
-        ${portfolio.length ? `<h3 class="section-title">Portfolio &amp; Recent Work</h3><div class="gallery">${portfolio.map(src => `<button type="button" onclick="openLightbox('${esc(src)}')"><img src="${esc(src)}" alt="Portfolio" loading="lazy"></button>`).join("")}</div>` : ""}
+        <h3 class="section-title">Connect &amp; Share</h3>
+        <div class="contact-grid">${contacts.join("")}</div>
+        ${portfolio.length ? `<h3 class="section-title">Portfolio Gallery</h3><div class="gallery">${portfolio.map(src => `<button type="button" onclick="openLightbox('${esc(src)}')"><img src="${esc(src)}" alt="Portfolio" loading="lazy"></button>`).join("")}</div>` : ""}
       </div>
     `;
   }
   document.getElementById("detailsModal").classList.add("show");
+}
+
+// --- QR POSTER & WHATSAPP STATUS GENERATOR (HTML5 CANVAS) ---
+function openQrStudio(id) {
+  const item = allListings.find(x => x.id === id);
+  if (!item) return;
+  activePosterItem = item;
+  document.getElementById("qrModal").classList.add("show");
+  renderPosterCanvas("poster");
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
+  const words = String(text || "").split(/\s+/);
+  let line = "";
+  let lineCount = 0;
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line + words[i] + " ";
+    if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+      ctx.fillText(line.trim(), x, y);
+      line = words[i] + " ";
+      y += lineHeight;
+      lineCount++;
+      if (lineCount >= maxLines - 1) break;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line.trim(), x, y);
+}
+
+async function renderPosterCanvas(format = "poster") {
+  currentPosterFormat = format;
+  document.getElementById("btnPosterFormat").className = format === "poster" ? "btn btn-blue" : "btn btn-light";
+  document.getElementById("btnStatusFormat").className = format === "status" ? "btn btn-blue" : "btn btn-light";
+
+  const item = activePosterItem;
+  if (!item) return;
+
+  const canvas = document.getElementById("posterCanvas");
+  const isStatus = format === "status";
+  canvas.width = 1080;
+  canvas.height = isStatus ? 1920 : 1080;
+  const ctx = canvas.getContext("2d");
+
+  // Background
+  const grad = ctx.createLinearGradient(0, 0, 1080, canvas.height);
+  grad.addColorStop(0, "#101827");
+  grad.addColorStop(1, "#1e3a8a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // White Card Container
+  const pad = 64;
+  const cardY = isStatus ? 160 : 64;
+  const cardH = canvas.height - (cardY * 2);
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(pad, cardY, canvas.width - pad * 2, cardH, 36);
+  ctx.fill();
+
+  // Header Strip
+  ctx.fillStyle = "#2563eb";
+  ctx.font = "800 34px Inter, sans-serif";
+  ctx.fillText("SWAPNEST · KURUD & DHAMTARI", pad + 54, cardY + 78);
+
+  const typeLabel = item.listing_type === "service"
+    ? "VERIFIED LOCAL SERVICE"
+    : (item.listing_type === "demand" ? "COMMUNITY WANTED REQUEST" : "LOCAL MARKETPLACE & BARTER");
+  ctx.fillStyle = "#64748b";
+  ctx.font = "700 24px Inter, sans-serif";
+  ctx.fillText(typeLabel, pad + 54, cardY + 118);
+
+  // Title & Price
+  ctx.fillStyle = "#101827";
+  ctx.font = "800 54px Inter, sans-serif";
+  wrapCanvasText(ctx, item.title, pad + 54, cardY + 210, canvas.width - 240, 66, 2);
+
+  const meta = getMeta(item);
+  const priceText = meta.dealMode === "barter"
+    ? "BARTER / EXCHANGE OFFER"
+    : `₹${Number(item.price || 0).toLocaleString("en-IN")} ${meta.rateUnit ? `(${meta.rateUnit})` : ""}`;
+  ctx.fillStyle = "#16a34a";
+  ctx.font = "800 46px Inter, sans-serif";
+  ctx.fillText(priceText, pad + 54, cardY + 365);
+
+  ctx.fillStyle = "#334155";
+  ctx.font = "500 30px Inter, sans-serif";
+  wrapCanvasText(ctx, item.description, pad + 54, cardY + 435, canvas.width - 240, 44, isStatus ? 6 : 3);
+
+  // Location & Contact
+  const footerY = cardY + cardH - 320;
+  ctx.fillStyle = "#eff6ff";
+  ctx.beginPath();
+  ctx.roundRect(pad + 48, footerY, canvas.width - (pad + 48) * 2, 265, 24);
+  ctx.fill();
+
+  ctx.fillStyle = "#1e3a8a";
+  ctx.font = "700 28px Inter, sans-serif";
+  ctx.fillText(`📍 ${item.location}`, pad + 82, footerY + 68);
+  ctx.fillText(`👤 ${item.seller || "SWAPNEST Member"}`, pad + 82, footerY + 120);
+  if (item.phone) {
+    ctx.fillText(`📞 ${item.phone}`, pad + 82, footerY + 172);
+  }
+  ctx.fillStyle = "#475569";
+  ctx.font = "600 22px Inter, sans-serif";
+  ctx.fillText("Scan QR to view live details →", pad + 82, footerY + 225);
+
+  // Generate QR Code pointing directly to this item URL
+  const shareUrl = `${window.location.origin}${window.location.pathname}?item=${item.id}`;
+  if (window.QRCode) {
+    const qrDataUrl = await window.QRCode.toDataURL(shareUrl, { width: 220, margin: 1 });
+    const qrImg = new Image();
+    qrImg.onload = () => {
+      ctx.drawImage(qrImg, canvas.width - pad - 290, footerY + 22, 220, 220);
+    };
+    qrImg.src = qrDataUrl;
+  }
+}
+
+function downloadPosterPNG() {
+  const canvas = document.getElementById("posterCanvas");
+  const link = document.createElement("a");
+  link.download = `SWAPNEST-${currentPosterFormat}-${activePosterItem?.id || "card"}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
 }
 
 function openLightbox(src) {
@@ -1572,20 +2067,20 @@ function openLightbox(src) {
   document.getElementById("lightbox").classList.add("show");
 }
 
-// --- MY LISTINGS (EDIT & DELETE) ---
+// --- MY LISTINGS ---
 function openMyListings() {
   if (!requireLogin()) return;
   const mine = allListings.filter(x => currentUser && x.owner_id === currentUser.id);
   const grid = document.getElementById("myListingsGrid");
 
   if (!mine.length) {
-    grid.innerHTML = `<div class="empty">You haven't published any products or service profiles yet.</div>`;
+    grid.innerHTML = `<div class="empty">You haven't published any listings yet.</div>`;
   } else {
     grid.innerHTML = mine.map(item => `
       <article class="my-listing-item">
         <img src="${esc(safeUrl(item.image) || "https://placehold.co/240x180?text=SWAPNEST")}" alt="">
         <div class="my-listing-copy">
-          <h3>${esc(item.title)} <span class="chip">${item.listing_type === "service" ? "Service" : "Product"}</span></h3>
+          <h3>${esc(item.title)} <span class="chip">${esc(item.listing_type || "product")}</span></h3>
           <p>₹${Number(item.price).toLocaleString("en-IN")} · ${esc(item.category)} · ${esc(item.location)}</p>
         </div>
         <div class="my-listing-actions">
@@ -1612,7 +2107,7 @@ function editItem(id) {
   };
 
   closeModal("myListingsModal");
-  document.getElementById("builderTitle").textContent = "Edit Listing / Profile";
+  document.getElementById("builderTitle").textContent = "Edit Entry";
   document.getElementById("typeToggleRow").hidden = true;
   setFormType(item.listing_type || "product");
 
@@ -1625,17 +2120,19 @@ function editItem(id) {
   document.getElementById("inPhone").value = item.phone || "";
   renderThumbs("mainThumb", [existingMedia.main]);
 
-  if (formType === "service") {
+  if (formType === "product") {
+    document.getElementById("inConditionSelect").value = item.condition || "New";
+    document.getElementById("inDealMode").value = meta.dealMode || "cash";
+    document.getElementById("inBarterWant").value = meta.barterWant || "";
+    toggleBarterInput();
+  } else if (formType === "service") {
     document.getElementById("inRateUnit").value = meta.rateUnit || item.condition || "";
     document.getElementById("inInstagram").value = meta.instagram || "";
-    document.getElementById("inEmail").value = meta.email || "";
     document.getElementById("inWebsite").value = meta.website || "";
     const specs = meta.specs && typeof meta.specs === "object" ? meta.specs : {};
     document.getElementById("inMeta").value = Object.entries(specs).map(([k, v]) => `${k}: ${v}`).join("\n");
     renderThumbs("logoThumb", [existingMedia.logo]);
     renderThumbs("portfolioThumb", existingMedia.portfolio);
-  } else {
-    document.getElementById("inConditionSelect").value = item.condition || "New";
   }
 
   updateLivePreview();
