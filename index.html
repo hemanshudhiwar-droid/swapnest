@@ -107,6 +107,8 @@ header {
   justify-content: center;
   gap: 6px;
 }
+/* display:inline-flex above would otherwise override the hidden attribute */
+.btn[hidden], .account-name[hidden] { display: none !important; }
 .btn:hover { transform: translateY(-1px); }
 .btn-blue { background: var(--blue); color: white; }
 .btn-blue:hover { background: var(--blue-dark); }
@@ -720,6 +722,36 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
   .nav-actions .btn { padding: 8px 10px; font-size: 11px; }
   .two-col { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* Smart Search: suggestions, clear, quick chips */
+.search-wrapper { position: relative; max-width: 680px; margin-top: 16px; z-index: 20; }
+.search-wrapper .search-box { margin-top: 0; max-width: none; }
+.clear-search-btn { border: 0; background: #f1f5f9; color: #475569; width: 28px; height: 28px; border-radius: 50%; font-size: 12px; flex-shrink: 0; }
+.search-suggestions { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: white; color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 40px #0f172a33; overflow: hidden; max-height: 300px; overflow-y: auto; }
+.suggest-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; border: 0; background: white; text-align: left; padding: 10px 14px; font-size: 13px; color: var(--navy); border-bottom: 1px solid #f1f5f9; }
+.suggest-item:last-child { border-bottom: 0; }
+.suggest-item:hover, .suggest-item:focus { background: var(--blue-light); outline: none; }
+.suggest-item small { color: var(--muted); font-size: 10.5px; white-space: nowrap; }
+.quick-search-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 680px; }
+.q-chip { border: 1px solid #ffffff33; background: #ffffff14; color: #e2e8f0; border-radius: 99px; padding: 6px 12px; font-size: 11.5px; font-weight: 600; }
+.q-chip:hover { background: #ffffff2e; }
+
+/* Availability, coverage, voice, quote builder */
+.cluster-pill { display: inline-block; background: #f1f5f9; border: 1px solid var(--border); color: #334155; border-radius: 8px; padding: 4px 9px; font-size: 10.5px; font-weight: 600; margin-bottom: 10px; }
+.cluster-pill.active { background: var(--blue); color: white; border-color: var(--blue); }
+.avail-badge { position: absolute; left: 12px; bottom: 12px; padding: 5px 9px; border-radius: 99px; font-size: 10px; font-weight: 800; background: #dcfce7; color: #166534; }
+.avail-badge.busy { background: #fef3c7; color: #92400e; }
+.avail-badge.booked { background: #fee2e2; color: #991b1b; }
+.audio-mini-player { background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; color: var(--navy); }
+.audio-mini-player audio { height: 28px; flex: 1; min-width: 0; }
+.demand-tag.service-req { background: #fef3c7; color: #92400e; }
+.voice-record-box { background: #f8faff; border: 1.5px dashed #93b4f8; border-radius: 10px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.quote-builder-box { background: #f8faff; border: 1.5px solid #bfdbfe; border-radius: 13px; padding: 15px; margin-top: 16px; }
+.pkg-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 11px; background: white; border: 1px solid var(--border); border-radius: 9px; margin-bottom: 8px; cursor: pointer; }
+.pkg-row label { display: flex; align-items: center; gap: 9px; cursor: pointer; flex: 1; font-size: 12.5px; }
+.pkg-row small { display: block; color: var(--muted); font-size: 10.5px; }
+.quote-total-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #93c5fd; flex-wrap: wrap; }
+.contact.map { background: #0f766e; }
 </style>
 </head>
 <body>
@@ -759,14 +791,29 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
 
     <div class="hero-mode-bar">
       <button class="hero-mode-btn active" data-mode="product" onclick="switchAppMode('product')">🛍️ Buy &amp; Barter</button>
-      <button class="hero-mode-btn" data-mode="service" onclick="switchAppMode('service')">✦ Local Services</button>
-      <button class="hero-mode-btn" data-mode="demand" onclick="switchAppMode('demand')">🙋 Mujhe Chahiye (Wanted)</button>
+      <button class="hero-mode-btn" data-mode="service" onclick="switchAppMode('service')">✦ Local Services (Live Quotes)</button>
+      <button class="hero-mode-btn" data-mode="demand" onclick="switchAppMode('demand')">🙋 Mujhe Chahiye (Items &amp; Services)</button>
     </div>
 
-    <div class="search-box">
-      <input id="searchInput" type="search" placeholder="Search 'kitab', 'saikal', 'DJ', 'tiffin', 'Kurud'..." aria-label="Bilingual Smart Search">
-      <button type="button" class="voice-btn" id="voiceSearchBtn" title="Speak in Hindi or English" onclick="startVoiceSearch()">🎙️</button>
-      <button type="button" class="search-submit" onclick="renderActiveFeed()">Search</button>
+    <div class="search-wrapper">
+      <div class="search-box">
+        <input id="searchInput" type="search" autocomplete="off"
+               placeholder="Search 'kitab', 'DJ', 'tiffin', 'Moharenga', 'Class 11'..."
+               aria-label="Bilingual Smart Search"
+               oninput="handleSearchInput()" onfocus="handleSearchInput()">
+        <button type="button" class="clear-search-btn" id="clearSearchBtn" hidden onclick="clearSearch()" title="Clear search">✕</button>
+        <button type="button" class="voice-btn" id="voiceSearchBtn" title="Speak in Hindi, Chhattisgarhi, or English" onclick="startVoiceSearch()">🎙️</button>
+        <button type="button" class="search-submit" onclick="hideSuggestions(); renderActiveFeed();">Search</button>
+      </div>
+      <div class="search-suggestions" id="searchSuggestions" hidden></div>
+    </div>
+    <div class="quick-search-chips">
+      <button type="button" class="q-chip" onclick="applyQuickSearch('kitab')">📚 किताब / Books</button>
+      <button type="button" class="q-chip" onclick="applyQuickSearch('DJ')">🔊 DJ &amp; Sound</button>
+      <button type="button" class="q-chip" onclick="applyQuickSearch('tiffin')">🍱 खाना / Tiffin</button>
+      <button type="button" class="q-chip" onclick="applyQuickSearch('saikal')">🚲 साइकिल / Cycle</button>
+      <button type="button" class="q-chip" onclick="applyQuickSearch('Kurud')">📍 Kurud</button>
+      <button type="button" class="q-chip" onclick="applyQuickSearch('Moharenga')">📍 Moharenga / Rajim</button>
     </div>
     <div class="search-hint" id="searchHint">Bilingual Smart Search: Try Hindi/Chhattisgarhi words like <strong>kitab, pustak, saikal, khana, baaja, chitra</strong> or tap 🎙️ to speak.</div>
   </div>
@@ -910,6 +957,15 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
           <button type="button" class="type-btn" data-type="demand" onclick="setFormType('demand')">🙋 Mujhe Chahiye</button>
         </div>
 
+        <!-- DEMAND SUB-TYPE (Item vs Service Request) -->
+        <div class="form-group" id="demandSubtypeGroup" hidden>
+          <label>What are you requesting? *</label>
+          <select id="inDemandKind" onchange="setFormType('demand')">
+            <option value="item">📦 Physical Product / Book / Item</option>
+            <option value="service">🛠️ Local Service Tender (DJ, Tiffin, Tutor, Repair)</option>
+          </select>
+        </div>
+
         <div class="form-group">
           <label id="lblTitle">Product Name *</label>
           <input id="inTitle" required maxlength="80" placeholder="e.g., Class 11 Physics Reference Set" oninput="updateLivePreview()">
@@ -972,7 +1028,15 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
           </div>
           <div class="form-group">
             <label>Location *</label>
-            <input id="inLocation" required maxlength="85" placeholder="e.g., Kurud, Dhamtari" oninput="updateLivePreview()">
+            <input id="inLocation" list="kurudLandmarks" required maxlength="85" placeholder="Select or type village/town..." oninput="updateLivePreview()">
+            <datalist id="kurudLandmarks">
+              <option value="Kurud Town, Dhamtari">
+              <option value="Moharenga, Near Nayapara (Rajim), Dhamtari">
+              <option value="Magarlod Block, Dhamtari">
+              <option value="Hasda-I (Panduka), Magarlod">
+              <option value="Bhakhara, Dhamtari">
+              <option value="Dhamtari City, Chhattisgarh">
+            </datalist>
           </div>
         </div>
 
@@ -983,6 +1047,54 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
 
         <!-- SERVICE-ONLY FIELDS -->
         <div id="serviceExtraFields" hidden>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Live Availability Status *</label>
+              <select id="inAvailStatus" onchange="updateLivePreview()">
+                <option value="available">🟢 Available Today</option>
+                <option value="busy">🟡 Busy / Evening Only</option>
+                <option value="booked">🔴 Fully Booked This Week</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Booked Dates / Off Days (Optional)</label>
+              <input id="inBookedDates" maxlength="80" placeholder="e.g., Booked: 18 Dec, 24 Dec">
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="form-group">
+              <label>Service Coverage Cluster</label>
+              <select id="inCoverageCluster" onchange="updateLivePreview()">
+                <option value="Kurud & Dhamtari District">Full Kurud &amp; Dhamtari District</option>
+                <option value="Kurud Town (Within 10 km)">Kurud Town (Within 10 km)</option>
+                <option value="Moharenga, Rajim & Magarlod">Moharenga, Rajim &amp; Magarlod</option>
+                <option value="Bhakhara & Nearby Villages">Bhakhara &amp; Nearby Villages</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Google Maps Pin / Landmark URL (Optional)</label>
+              <input id="inMapsUrl" type="url" maxlength="300" placeholder="https://maps.google.com/?q=...">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Interactive Quote Packages &amp; Add-Ons</label>
+            <textarea id="inPackages" rows="3" maxlength="700" oninput="updateLivePreview()" placeholder="Basic PA Setup | 4000 | 2 Dev Audio Tops + 2 Mics&#10;Mid-Size DJ Party | 8000 | 2 Tops + 2 Dual Bass + Mixer&#10;LED Par Lights (4 Units) | 1200 | RGBW Stage Wash"></textarea>
+            <small>Format: <code>Package Name | Price | Short Details</code> (one per line, max 8). Customers can tick items to get an instant quote!</small>
+          </div>
+          <div class="form-group">
+            <label>15-Sec Voice Greeting / Audio Intro ("Sun Kar Book Karein")</label>
+            <div class="voice-record-box">
+              <div>
+                <strong style="font-size:12px;" id="voiceRecordStatus">Record a quick Hindi/Chhattisgarhi greeting</strong>
+                <div style="font-size:10.5px;color:var(--muted);">Helps villagers hear your rates &amp; setup directly.</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-blue" id="btnStartRec" onclick="startVoiceGreetingRecord()">🎙️ Record</button>
+                <button type="button" class="btn btn-dark" id="btnStopRec" hidden onclick="stopVoiceGreetingRecord()">⏹️ Stop</button>
+              </div>
+            </div>
+            <audio id="voiceGreetingPreview" controls hidden style="width:100%;margin-top:8px;height:34px;"></audio>
+          </div>
           <div class="form-group">
             <label>Business Highlights / Custom Specs (JSONB)</label>
             <textarea id="inMeta" rows="3" maxlength="500" placeholder="Sound System: Dual 18-inch JBL&#10;Music: Bollywood / CG / EDM" oninput="updateLivePreview()"></textarea>
@@ -1114,7 +1226,21 @@ const BILINGUAL_SYNONYMS = {
   kursi: ["furniture", "chair", "table", "bed", "study"],
   mez: ["furniture", "table", "desk"],
   mobile: ["electronics", "phone", "charger", "earphone", "laptop"],
-  padhai: ["education", "books", "tutor", "coaching"]
+  padhai: ["education", "books", "tutor", "coaching"],
+  tiffin: ["food & tiffin", "meal", "snacks", "catering", "khana"],
+  "किताब": ["kitab", "books", "book", "ncert", "guide", "notes", "copy"],
+  "पुस्तक": ["pustak", "books", "book", "ncert"],
+  "साइकिल": ["saikal", "vehicles", "cycle", "bicycle"],
+  "गाड़ी": ["gadi", "vehicles", "bike", "scooter", "car"],
+  "बाजा": ["baaja", "events & dj", "dj", "sound", "speaker", "music"],
+  "डीजे": ["dj", "events & dj", "sound", "music"],
+  "खाना": ["khana", "food & tiffin", "tiffin", "meal", "catering"],
+  "नाश्ता": ["nashta", "food & tiffin", "snacks"],
+  "चित्र": ["chitra", "art & custom", "painting", "portrait"],
+  "कपड़ा": ["kapda", "fashion", "clothes", "saree"],
+  "कुर्सी": ["kursi", "furniture", "chair"],
+  "मोबाइल": ["mobile", "electronics", "phone"],
+  "पढ़ाई": ["padhai", "education", "tutor", "coaching"]
 };
 
 let allListings = [];
@@ -1127,8 +1253,10 @@ let authMode = "login";
 let activePosterItem = null;
 let currentPosterFormat = "poster";
 
-let mediaFiles = { main: null, logo: null, portfolio: [] };
-let existingMedia = { main: "", logo: "", portfolio: [] };
+let mediaFiles = { main: null, logo: null, portfolio: [], voice: null };
+let existingMedia = { main: "", logo: "", portfolio: [], voice: "" };
+let voiceRecorder = null, voiceChunks = [], voiceTimer = null, voicePreviewUrl = "";
+let activeQuoteItem = null;
 
 function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, ch => ({
@@ -1179,7 +1307,7 @@ function startVoiceSearch() {
   }
   const btn = document.getElementById("voiceSearchBtn");
   const recognition = new SpeechRec();
-  recognition.lang = "hi-IN";
+  recognition.lang = "hi-IN"; // Hindi model also catches most Chhattisgarhi words
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
@@ -1187,12 +1315,92 @@ function startVoiceSearch() {
   recognition.onresult = event => {
     const spoken = event.results[0][0].transcript;
     document.getElementById("searchInput").value = spoken;
-    renderActiveFeed();
+    handleSearchInput();
   };
   recognition.onerror = () => btn.classList.remove("listening");
   recognition.onend = () => btn.classList.remove("listening");
   recognition.start();
 }
+
+// --- SMART SEARCH: live suggestions, clear, quick chips ---
+function hideSuggestions() {
+  const box = document.getElementById("searchSuggestions");
+  if (box) { box.hidden = true; box.innerHTML = ""; }
+}
+
+function buildSuggestions(raw) {
+  const q = raw.trim().toLowerCase();
+  if (!q) return [];
+  const out = [], seen = new Set();
+  const add = (label, value, hint) => {
+    const k = value.toLowerCase();
+    if (seen.has(k) || out.length >= 7) return;
+    seen.add(k);
+    out.push({ label, value, hint });
+  };
+  // 1) Bilingual keywords (kitab → Books)
+  Object.entries(BILINGUAL_SYNONYMS).forEach(([key, syns]) => {
+    if (key.toLowerCase().startsWith(q) || syns.some(x => x.startsWith(q))) {
+      const nice = syns.find(x => /^[a-z]/.test(x) && x.includes(" ")) || syns[0];
+      add(key, key, "→ " + nice);
+    }
+  });
+  // 2) Titles / categories of live listings in the current tab
+  const tokens = expandBilingualQuery(raw);
+  allListings
+    .filter(it => (it.listing_type || "product") === appMode)
+    .forEach(it => {
+      const hay = `${it.title} ${it.category}`.toLowerCase();
+      if (tokens.some(t => hay.includes(t))) add(it.title, it.title, it.category);
+    });
+  return out;
+}
+
+function handleSearchInput() {
+  const input = document.getElementById("searchInput");
+  const val = input.value;
+  document.getElementById("clearSearchBtn").hidden = !val;
+  const box = document.getElementById("searchSuggestions");
+  const items = buildSuggestions(val);
+  if (items.length) {
+    box.innerHTML = items.map((it, i) =>
+      `<button type="button" class="suggest-item" data-i="${i}"><span>${esc(it.label)}</span><small>${esc(it.hint)}</small></button>`
+    ).join("");
+    box.hidden = false;
+    box._items = items;
+  } else {
+    hideSuggestions();
+  }
+  renderActiveFeed();
+}
+
+function clearSearch() {
+  const input = document.getElementById("searchInput");
+  input.value = "";
+  document.getElementById("clearSearchBtn").hidden = true;
+  hideSuggestions();
+  renderActiveFeed();
+  input.focus();
+}
+
+function applyQuickSearch(term) {
+  document.getElementById("searchInput").value = term;
+  document.getElementById("clearSearchBtn").hidden = false;
+  hideSuggestions();
+  renderActiveFeed();
+  document.querySelector("main")?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.getElementById("searchSuggestions").addEventListener("mousedown", e => e.preventDefault());
+document.getElementById("searchSuggestions").addEventListener("click", e => {
+  const btn = e.target.closest(".suggest-item");
+  if (!btn) return;
+  const it = document.getElementById("searchSuggestions")._items?.[Number(btn.dataset.i)];
+  if (it) applyQuickSearch(it.value);
+});
+document.addEventListener("click", e => {
+  if (!e.target.closest(".search-wrapper")) hideSuggestions();
+});
 
 // --- CIRCULAR MATCHMAKING ENGINE ---
 const STOP_WORDS = new Set([
@@ -1251,9 +1459,24 @@ function findCircularMatches(item) {
 
   return allListings.filter(other => {
     if (other.id === item.id) return false;
-    if (item.category !== other.category) return false; // Must be in the same category
 
     const otherType = other.listing_type || "product";
+    const otherMeta = getMeta(other);
+
+    // Service Tender <-> Available Service Providers in the same category
+    if (type === "demand" && meta.demandKind === "service") {
+      return otherType === "service" && item.category === other.category &&
+        (otherMeta.availStatus || "available") !== "booked";
+    }
+    if (type === "service") {
+      return otherType === "demand" && otherMeta.demandKind === "service" &&
+        item.category === other.category && (meta.availStatus || "available") !== "booked";
+    }
+    // Item requests never match service tenders (e.g. shared "Other" category)
+    if (otherType === "demand" && otherMeta.demandKind === "service") return false;
+
+    if (item.category !== other.category) return false; // Must be in the same category
+
     const otherTokens = tokenizeText(`${other.title} ${other.description}`);
 
     if (type === "product" && otherType === "demand") {
@@ -1447,6 +1670,9 @@ function renderServiceCardHTML(biz, isPreview = false) {
   const cover = safeUrl(biz.image) || "https://placehold.co/900x400/1e293b/ffffff?text=SWAPNEST+SERVICE";
   const logo = safeUrl(meta.logo) || "https://placehold.co/200x200/e2e8f0/334155?text=Logo";
   const rateUnit = meta.rateUnit || biz.condition || "Starting rate";
+  const availMap = { available: "🟢 Available Today", busy: "🟡 Busy / Evening Only", booked: "🔴 Fully Booked" };
+  const avail = availMap[meta.availStatus] ? meta.availStatus : "available";
+  const voiceUrl = safeUrl(meta.voiceGreeting);
 
   return `
     <article class="biz-card">
@@ -1454,6 +1680,7 @@ function renderServiceCardHTML(biz, isPreview = false) {
         <img src="${esc(cover)}" alt="${esc(biz.title)}" loading="lazy">
         <span class="biz-pro-tag">✦ PROFESSIONAL</span>
         <span class="biz-cat-tag">${esc(biz.category)}</span>
+        <span class="avail-badge ${avail === "available" ? "" : avail}">${availMap[avail]}</span>
       </div>
       <div class="biz-body">
         <img class="biz-logo" src="${esc(logo)}" alt="Logo" loading="lazy">
@@ -1462,7 +1689,9 @@ function renderServiceCardHTML(biz, isPreview = false) {
           <div class="biz-location">⌖ ${esc(biz.location)}</div>
         </div>
         <p class="biz-desc-snippet">${esc((biz.description || "").slice(0, 100))}${(biz.description || "").length > 100 ? "…" : ""}</p>
+        ${meta.coverageCluster ? `<span class="cluster-pill">📍 ${esc(meta.coverageCluster)}</span>` : ""}
         <div class="chips">${chips}</div>
+        ${voiceUrl ? `<div class="audio-mini-player">🎧 Sun kar book karein <audio controls preload="none" src="${esc(voiceUrl)}"></audio></div>` : ""}
         <div class="biz-bottom">
           <div class="biz-rate">
             ₹${Number(biz.price || 0).toLocaleString("en-IN")}
@@ -1518,13 +1747,16 @@ function renderProductCardHTML(p) {
 function renderDemandCardHTML(d) {
   const digits = phoneDigits(d.phone);
   const matches = findCircularMatches(d);
-  const waText = encodeURIComponent(`Hi ${d.seller || ""}, I saw your "Mujhe Chahiye" request for "${d.title}" on SWAPNEST and I have this item!`);
+  const isServiceReq = getMeta(d).demandKind === "service";
+  const waText = encodeURIComponent(isServiceReq
+    ? `Hi ${d.seller || ""}, I saw your Service Request "${d.title}" on SWAPNEST and my service is available!`
+    : `Hi ${d.seller || ""}, I saw your "Mujhe Chahiye" request for "${d.title}" on SWAPNEST and I have this item!`);
   const waLink = digits ? `https://wa.me/${digits}?text=${waText}` : "#";
 
   return `
     <article class="demand-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <span class="demand-tag">🙋 WANTED · ${esc(d.category)}</span>
+        <span class="demand-tag ${getMeta(d).demandKind === "service" ? "service-req" : ""}">${getMeta(d).demandKind === "service" ? "🛠️ SERVICE REQUEST" : "🙋 WANTED"} · ${esc(d.category)}</span>
         <span style="font-size:11px;color:var(--muted);">⌖ ${esc(d.location)}</span>
       </div>
       <h3>${esc(d.title)}</h3>
@@ -1532,7 +1764,7 @@ function renderDemandCardHTML(d) {
       <div class="demand-budget">Budget / Offer: ₹${Number(d.price || 0).toLocaleString("en-IN")}</div>
       ${matches.length ? `<div style="background:#dcfce7;color:#166534;padding:7px 10px;border-radius:8px;font-size:11.5px;font-weight:700;">✨ Circular Match: "${esc(matches[0].title)}" is available!</div>` : ""}
       <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;">
-        <a class="btn btn-green" style="flex:1;text-decoration:none;${digits ? "" : "opacity:0.5;pointer-events:none;"}" href="${waLink}" target="_blank" rel="noopener noreferrer">💬 I Have This (WhatsApp)</a>
+        <a class="btn btn-green" style="flex:1;text-decoration:none;${digits ? "" : "opacity:0.5;pointer-events:none;"}" href="${waLink}" target="_blank" rel="noopener noreferrer">${isServiceReq ? "💬 Send Service Quote (WhatsApp)" : "💬 I Have This (WhatsApp)"}</a>
         <button class="qr-mini-btn" onclick="openQrStudio(${Number(d.id)})">QR</button>
       </div>
     </article>
@@ -1556,7 +1788,10 @@ function renderActiveFeed() {
     if (!expandedTokens.length) return true;
 
     const haystack = `${item.title} ${item.category} ${item.location} ${item.description} ${JSON.stringify(meta)}`.toLowerCase();
-    return expandedTokens.some(tok => haystack.includes(tok));
+    const queryWords = rawQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    return queryWords.every(word =>
+      expandBilingualQuery(word).some(syn => haystack.includes(syn))
+    );
   });
 
   document.getElementById("resultCount").textContent = `Showing ${filtered.length} result(s)`;
@@ -1576,7 +1811,6 @@ function renderActiveFeed() {
   }
 }
 
-document.getElementById("searchInput").addEventListener("input", renderActiveFeed);
 
 document.getElementById("productCategories").addEventListener("click", e => {
   const card = e.target.closest(".category");
@@ -1676,13 +1910,16 @@ function setFormType(type) {
   document.getElementById("barterFieldsBox").hidden = !isProduct;
   document.getElementById("mainImageGroup").hidden = isDemand;
   document.getElementById("conditionGroup").hidden = isDemand;
+  document.getElementById("demandSubtypeGroup").hidden = !isDemand;
+  const demandKind = isDemand ? document.getElementById("inDemandKind").value : "item";
+  const isServiceDemand = isDemand && demandKind === "service";
 
   document.getElementById("lblTitle").textContent = isService
     ? "Business / Brand Name *"
-    : (isDemand ? "What item do you need? *" : "Product Name *");
+    : (isDemand ? (isServiceDemand ? "What service do you need? *" : "What item do you need? *") : "Product Name *");
   document.getElementById("inTitle").placeholder = isService
     ? "e.g., DJ Roshan Sound & Lights"
-    : (isDemand ? "e.g., Need Class 11 NCERT Chemistry Book" : "e.g., Class 11 Physics Reference Set");
+    : (isDemand ? (isServiceDemand ? "e.g., Need DJ & sound for wedding on 24 Dec" : "e.g., Need Class 11 NCERT Chemistry Book") : "e.g., Class 11 Physics Reference Set");
 
   document.getElementById("lblPrice").textContent = isService
     ? "Starting Price (INR) *"
@@ -1701,7 +1938,7 @@ function setFormType(type) {
     ? "Save Changes"
     : (isService ? "Publish Business Profile" : (isDemand ? "Post Wanted Request" : "Publish Listing"));
 
-  const cats = isService ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES;
+  const cats = (isService || isServiceDemand) ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES;
   const catSelect = document.getElementById("inCategory");
   const currentVal = catSelect.value;
   catSelect.innerHTML = `<option value="">Select category</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join("");
@@ -1749,6 +1986,87 @@ document.getElementById("inPortfolioFiles").addEventListener("change", e => {
   updateLivePreview();
 });
 
+// --- QUOTE PACKAGES ---
+function parsePackages(text) {
+  return String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 8).map(line => {
+    const [name, price, ...rest] = line.split("|").map(x => x.trim());
+    const n = Number(String(price || "").replace(/[^\d.]/g, ""));
+    return { name: (name || "").slice(0, 60), price: Number.isFinite(n) ? n : 0, details: rest.join(" | ").slice(0, 100) };
+  }).filter(p => p.name && p.price > 0);
+}
+function packagesToText(list) {
+  return (Array.isArray(list) ? list : []).map(p => `${p.name} | ${p.price} | ${p.details || ""}`.replace(/ \| $/, "")).join("\n");
+}
+function updateQuoteTotal() {
+  if (!activeQuoteItem) return;
+  const pk = Array.isArray(getMeta(activeQuoteItem).packages) ? getMeta(activeQuoteItem).packages : [];
+  const picked = [...document.querySelectorAll("#quoteBuilder input[type=checkbox]:checked")].map(c => pk[Number(c.dataset.idx)]).filter(Boolean);
+  const total = picked.reduce((a, p) => a + Number(p.price || 0), 0);
+  document.getElementById("quoteTotal").textContent = "₹" + total.toLocaleString("en-IN");
+  const digits = phoneDigits(activeQuoteItem.phone);
+  const a = document.getElementById("quoteWaBtn");
+  if (!a) return;
+  if (!digits || !picked.length) {
+    a.removeAttribute("href");
+    a.style.opacity = "0.5"; a.style.pointerEvents = "none";
+    return;
+  }
+  const msg = `Hello ${activeQuoteItem.title}, I found you on SWAPNEST. I'd like a booking for:\n` +
+    picked.map(p => `• ${p.name} – ₹${Number(p.price).toLocaleString("en-IN")}`).join("\n") +
+    `\nEstimated total: ₹${total.toLocaleString("en-IN")}. Is this available? Please confirm.`;
+  a.href = `https://wa.me/${digits}?text=${encodeURIComponent(msg)}`;
+  a.style.opacity = ""; a.style.pointerEvents = "";
+}
+
+// --- VOICE GREETING RECORDER (max 15 s) ---
+function setVoicePreview(url) {
+  const a = document.getElementById("voiceGreetingPreview");
+  a.src = url || "";
+  a.hidden = !url;
+}
+async function startVoiceGreetingRecord() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    return alert("Voice recording needs Chrome / Edge / Android browser over HTTPS.");
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    voiceChunks = [];
+    voiceRecorder = new MediaRecorder(stream);
+    voiceRecorder.ondataavailable = e => { if (e.data.size) voiceChunks.push(e.data); };
+    voiceRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      clearTimeout(voiceTimer);
+      const blob = new Blob(voiceChunks, { type: voiceRecorder.mimeType || "audio/webm" });
+      mediaFiles.voice = blob;
+      if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl);
+      voicePreviewUrl = URL.createObjectURL(blob);
+      setVoicePreview(voicePreviewUrl);
+      document.getElementById("voiceRecordStatus").textContent = "✅ Greeting recorded — record again to replace";
+      document.getElementById("btnStartRec").hidden = false;
+      document.getElementById("btnStopRec").hidden = true;
+    };
+    voiceRecorder.start();
+    document.getElementById("voiceRecordStatus").textContent = "🔴 Recording… (auto-stops at 15 sec)";
+    document.getElementById("btnStartRec").hidden = true;
+    document.getElementById("btnStopRec").hidden = false;
+    voiceTimer = setTimeout(stopVoiceGreetingRecord, 15000);
+  } catch (err) {
+    alert("Microphone permission was blocked or unavailable.");
+  }
+}
+function stopVoiceGreetingRecord() {
+  if (voiceRecorder && voiceRecorder.state !== "inactive") voiceRecorder.stop();
+}
+async function uploadAudioToCloudinary(blob) {
+  const fd = new FormData();
+  const ext = (blob.type.includes("mp4") || blob.type.includes("aac")) ? "m4a" : "webm";
+  fd.append("file", blob, `greeting.${ext}`);
+  fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`, { method: "POST", body: fd });
+  if (!res.ok) throw new Error("Cloudinary audio upload failed.");
+  return (await res.json()).secure_url;
+}
+
 function updateLivePreview() {
   if (formType !== "service") return;
   const specs = parseMetaLines(document.getElementById("inMeta").value);
@@ -1763,25 +2081,41 @@ function updateLivePreview() {
     location: document.getElementById("inLocation").value.trim() || "Kurud, Dhamtari",
     description: document.getElementById("inDesc").value.trim() || "Your business description will appear here.",
     image: mainUrl,
-    listing_meta_json: { rateUnit, logo: logoUrl, specs }
+    listing_meta_json: {
+      rateUnit, logo: logoUrl, specs,
+      availStatus: document.getElementById("inAvailStatus").value,
+      coverageCluster: document.getElementById("inCoverageCluster").value,
+      voiceGreeting: voicePreviewUrl || existingMedia.voice || ""
+    }
   };
 
   document.getElementById("livePreviewCard").innerHTML = renderServiceCardHTML(draft, true);
   document.getElementById("jsonInspector").textContent = JSON.stringify({
     listing_type: "service",
     is_premium_profile: true,
-    listing_meta_json: { rateUnit, specs }
+    listing_meta_json: {
+      rateUnit, specs,
+      availStatus: document.getElementById("inAvailStatus").value,
+      coverageCluster: document.getElementById("inCoverageCluster").value,
+      packages: parsePackages(document.getElementById("inPackages").value)
+    }
   }, null, 2);
 }
 
 function openBuilder(defaultType = appMode) {
   if (!requireLogin()) return;
   editingId = null;
-  mediaFiles = { main: null, logo: null, portfolio: [] };
-  existingMedia = { main: "", logo: "", portfolio: [] };
+  mediaFiles = { main: null, logo: null, portfolio: [], voice: null };
+  existingMedia = { main: "", logo: "", portfolio: [], voice: "" };
   document.getElementById("listingForm").reset();
   ["mainThumb", "logoThumb", "portfolioThumb"].forEach(id => document.getElementById(id).innerHTML = "");
   document.getElementById("estimatorOutput").innerHTML = `<span>Enter MRP &amp; age to calculate recommended local resale range.</span>`;
+  stopVoiceGreetingRecord();
+  setVoicePreview("");
+  voicePreviewUrl = "";
+  document.getElementById("voiceRecordStatus").textContent = "Record a quick Hindi/Chhattisgarhi greeting";
+  document.getElementById("btnStartRec").hidden = false;
+  document.getElementById("btnStopRec").hidden = true;
   document.getElementById("builderTitle").textContent = "Post on SWAPNEST";
   document.getElementById("typeToggleRow").hidden = false;
   document.getElementById("inSeller").value = currentUser?.user_metadata?.name || "";
@@ -1807,6 +2141,11 @@ document.getElementById("listingForm").addEventListener("submit", async function
     return alert("Website link must start with https:// or http://");
   }
 
+  const mapsUrl = document.getElementById("inMapsUrl").value.trim();
+  if (formType === "service" && mapsUrl && !safeUrl(mapsUrl, true)) {
+    return alert("Google Maps link must start with https:// or http://");
+  }
+
   const btn = document.getElementById("submitListingBtn");
   btn.disabled = true;
   btn.textContent = "Compressing & Saving...";
@@ -1827,17 +2166,29 @@ document.getElementById("listingForm").addEventListener("submit", async function
       const barterWant = document.getElementById("inBarterWant").value.trim();
       metaJson = { dealMode, barterWant };
     } else if (formType === "demand") {
-      conditionVal = "Wanted";
-      metaJson = { requestType: "demand" };
+      conditionVal = document.getElementById("inDemandKind").value === "service" ? "Service Request" : "Wanted";
+      metaJson = { requestType: "demand", demandKind: document.getElementById("inDemandKind").value };
     } else if (formType === "service") {
       const logoUrl = mediaFiles.logo ? await uploadToCloudinary(mediaFiles.logo, 600) : existingMedia.logo;
       const portfolioUrls = mediaFiles.portfolio.length
         ? await Promise.all(mediaFiles.portfolio.map(f => uploadToCloudinary(f, 1100)))
         : existingMedia.portfolio;
 
+      let voiceUrl = existingMedia.voice;
+      if (mediaFiles.voice) {
+        try { voiceUrl = await uploadAudioToCloudinary(mediaFiles.voice); }
+        catch (err) { console.error(err); alert("Voice greeting could not be uploaded, so the profile will be saved without it."); }
+      }
+
       const rateUnit = document.getElementById("inRateUnit").value.trim() || "Per service";
       conditionVal = rateUnit;
       metaJson = {
+        availStatus: document.getElementById("inAvailStatus").value,
+        bookedDates: document.getElementById("inBookedDates").value.trim().slice(0, 80),
+        coverageCluster: document.getElementById("inCoverageCluster").value,
+        mapsUrl: mapsUrl || "",
+        packages: parsePackages(document.getElementById("inPackages").value),
+        voiceGreeting: voiceUrl || "",
         rateUnit,
         logo: logoUrl,
         instagram: document.getElementById("inInstagram").value.replace(/^@/, "").trim(),
@@ -1946,7 +2297,31 @@ function showDetails(id) {
     if (web) {
       contacts.push(`<a class="contact web" href="${esc(web)}" target="_blank" rel="noopener noreferrer">↗ Website / Menu</a>`);
     }
+    const mapLink = safeUrl(meta.mapsUrl, true);
+    if (mapLink) {
+      contacts.push(`<a class="contact map" href="${esc(mapLink)}" target="_blank" rel="noopener noreferrer">📍 Map / Location</a>`);
+    }
     contacts.push(`<button class="contact" type="button" onclick="closeModal('detailsModal'); openQrStudio(${Number(item.id)})">📲 QR Poster</button>`);
+
+    const availMap = { available: "🟢 Available Today", busy: "🟡 Busy / Evening Only", booked: "🔴 Fully Booked This Week" };
+    const availKey = availMap[meta.availStatus] ? meta.availStatus : "available";
+    const pkgs = Array.isArray(meta.packages) ? meta.packages.filter(p => p && p.name && Number(p.price) > 0) : [];
+    activeQuoteItem = item;
+    const voiceUrl = safeUrl(meta.voiceGreeting);
+    const quoteHtml = pkgs.length ? `
+      <h3 class="section-title">Build Your Instant Quote</h3>
+      <div class="quote-builder-box" id="quoteBuilder">
+        ${pkgs.map((p, i) => `
+          <div class="pkg-row">
+            <label><input type="checkbox" data-idx="${i}" onchange="updateQuoteTotal()">
+              <span>${esc(p.name)}${p.details ? `<small>${esc(p.details)}</small>` : ""}</span></label>
+            <strong>₹${Number(p.price).toLocaleString("en-IN")}</strong>
+          </div>`).join("")}
+        <div class="quote-total-bar">
+          <div><small style="color:var(--muted);font-size:10.5px;">Estimated Total</small><div id="quoteTotal" style="font-size:18px;font-weight:800;color:var(--navy);">₹0</div></div>
+          <a class="btn btn-green" id="quoteWaBtn" style="text-decoration:none;opacity:.5;pointer-events:none;" target="_blank" rel="noopener noreferrer">💬 Send Quote on WhatsApp</a>
+        </div>
+      </div>` : "";
 
     const specHtml = Object.entries(specs)
       .map(([k, v]) => `<div class="meta-item"><small>${esc(k)}</small><strong>${esc(v)}</strong></div>`)
@@ -1965,8 +2340,13 @@ function showDetails(id) {
             <p style="font-size:12.5px;color:var(--muted);">⌖ ${esc(item.location)} · Starting at <strong>₹${Number(item.price).toLocaleString("en-IN")}</strong> (${esc(meta.rateUnit || item.condition)})</p>
           </div>
         </div>
+        <p style="margin-bottom:8px;"><span class="avail-badge ${availKey === "available" ? "" : availKey}" style="position:static;display:inline-block;">${availMap[availKey]}</span>
+          ${meta.coverageCluster ? `<span class="cluster-pill" style="margin:0 0 0 6px;">📍 ${esc(meta.coverageCluster)}</span>` : ""}</p>
+        ${meta.bookedDates ? `<p style="font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:7px 10px;margin-bottom:8px;">📅 ${esc(meta.bookedDates)}</p>` : ""}
+        ${voiceUrl ? `<div class="audio-mini-player">🎧 Sun kar book karein <audio controls preload="none" src="${esc(voiceUrl)}"></audio></div>` : ""}
         <p class="profile-desc">${esc(item.description)}</p>
         ${specHtml ? `<h3 class="section-title">Business Details &amp; Specs</h3><div class="meta-grid">${specHtml}</div>` : ""}
+        ${quoteHtml}
         <h3 class="section-title">Connect &amp; Share</h3>
         <div class="contact-grid">${contacts.join("")}</div>
         ${portfolio.length ? `<h3 class="section-title">Portfolio Gallery</h3><div class="gallery">${portfolio.map(src => `<button type="button" onclick="openLightbox('${esc(src)}')"><img src="${esc(src)}" alt="Portfolio" loading="lazy"></button>`).join("")}</div>` : ""}
@@ -2137,13 +2517,17 @@ function editItem(id) {
   if (!item) return;
 
   editingId = id;
-  mediaFiles = { main: null, logo: null, portfolio: [] };
+  mediaFiles = { main: null, logo: null, portfolio: [], voice: null };
   const meta = getMeta(item);
   existingMedia = {
     main: item.image || "",
     logo: meta.logo || "",
-    portfolio: Array.isArray(meta.portfolio) ? meta.portfolio : []
+    portfolio: Array.isArray(meta.portfolio) ? meta.portfolio : [],
+    voice: meta.voiceGreeting || ""
   };
+  document.getElementById("inDemandKind").value = meta.demandKind || "item";
+  stopVoiceGreetingRecord();
+  voicePreviewUrl = "";
 
   closeModal("myListingsModal");
   document.getElementById("builderTitle").textContent = "Edit Entry";
@@ -2168,6 +2552,15 @@ function editItem(id) {
     document.getElementById("inRateUnit").value = meta.rateUnit || item.condition || "";
     document.getElementById("inInstagram").value = meta.instagram || "";
     document.getElementById("inWebsite").value = meta.website || "";
+    document.getElementById("inAvailStatus").value = meta.availStatus || "available";
+    document.getElementById("inBookedDates").value = meta.bookedDates || "";
+    document.getElementById("inCoverageCluster").value = meta.coverageCluster || "Kurud & Dhamtari District";
+    document.getElementById("inMapsUrl").value = meta.mapsUrl || "";
+    document.getElementById("inPackages").value = packagesToText(meta.packages);
+    setVoicePreview(existingMedia.voice);
+    document.getElementById("voiceRecordStatus").textContent = existingMedia.voice ? "🎧 Existing greeting — record again to replace" : "Record a quick Hindi/Chhattisgarhi greeting";
+    document.getElementById("btnStartRec").hidden = false;
+    document.getElementById("btnStopRec").hidden = true;
     const specs = meta.specs && typeof meta.specs === "object" ? meta.specs : {};
     document.getElementById("inMeta").value = Object.entries(specs).map(([k, v]) => `${k}: ${v}`).join("\n");
     renderThumbs("logoThumb", [existingMedia.logo]);
