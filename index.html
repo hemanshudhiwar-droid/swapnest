@@ -31,6 +31,7 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+html, body { max-width: 100%; overflow-x: hidden; }
 body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
@@ -717,9 +718,15 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
   .preview-pane { position: static; order: -1; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 550px) {
+@media (max-width: 640px) {
+  .navbar { flex-wrap: wrap; padding: 10px 0; gap: 8px; min-height: 0; }
   .brand { font-size: 18px; }
-  .nav-actions .btn { padding: 8px 10px; font-size: 11px; }
+  .account-name { display: none !important; }
+  .nav-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
+  .nav-actions .btn { padding: 7px 10px; font-size: 11px; flex: 1; white-space: nowrap; }
+  .hero-mode-bar { width: 100%; }
+  .hero-mode-btn { width: 100%; text-align: left; }
+  .search-box .search-submit { padding: 11px 13px; font-size: 12.5px; }
   .two-col { grid-template-columns: 1fr; gap: 0; }
 }
 
@@ -1100,11 +1107,14 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
             <div class="voice-record-box">
               <div>
                 <strong style="font-size:12px;" id="voiceRecordStatus">Record a quick Hindi/Chhattisgarhi greeting</strong>
-                <div style="font-size:10.5px;color:var(--muted);">Helps villagers hear your rates &amp; setup directly.</div>
+                <div style="font-size:10.5px;color:var(--muted);">Tip: use Chrome for the mic, or upload a phone voice note.</div>
               </div>
-              <div style="display:flex;gap:6px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-blue" id="btnStartRec" onclick="startVoiceGreetingRecord()">🎙️ Record</button>
                 <button type="button" class="btn btn-dark" id="btnStopRec" hidden onclick="stopVoiceGreetingRecord()">⏹️ Stop</button>
+                <label class="btn btn-light" style="margin:0;cursor:pointer;">📁 Upload Audio
+                  <input type="file" id="inVoiceFile" accept="audio/*" hidden onchange="handleVoiceFileUpload(this)">
+                </label>
               </div>
             </div>
             <audio id="voiceGreetingPreview" controls hidden style="width:100%;margin-top:8px;height:34px;"></audio>
@@ -2155,34 +2165,46 @@ function setVoicePreview(url) {
   a.src = url || "";
   a.hidden = !url;
 }
+function handleVoiceFileUpload(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) return alert("Please pick an audio clip under 5 MB.");
+  mediaFiles.voice = file;
+  if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl);
+  voicePreviewUrl = URL.createObjectURL(file);
+  setVoicePreview(voicePreviewUrl);
+  document.getElementById("voiceRecordStatus").textContent = "✅ Audio selected: " + file.name;
+}
+
 async function startVoiceGreetingRecord() {
-  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    return alert("Voice recording needs Chrome / Edge / Android browser over HTTPS.");
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    return alert("Open this site in Google Chrome (not inside WhatsApp) to record with the mic, or tap 'Upload Audio'.");
   }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     voiceChunks = [];
-    voiceRecorder = new MediaRecorder(stream);
-    voiceRecorder.ondataavailable = e => { if (e.data.size) voiceChunks.push(e.data); };
+    const supportedMime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+    voiceRecorder = supportedMime ? new MediaRecorder(stream, { mimeType: supportedMime }) : new MediaRecorder(stream);
+    voiceRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) voiceChunks.push(e.data); };
     voiceRecorder.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
       clearTimeout(voiceTimer);
-      const blob = new Blob(voiceChunks, { type: voiceRecorder.mimeType || "audio/webm" });
+      const blob = new Blob(voiceChunks, { type: voiceRecorder.mimeType || supportedMime || "audio/webm" });
       mediaFiles.voice = blob;
       if (voicePreviewUrl) URL.revokeObjectURL(voicePreviewUrl);
       voicePreviewUrl = URL.createObjectURL(blob);
       setVoicePreview(voicePreviewUrl);
-      document.getElementById("voiceRecordStatus").textContent = "✅ Greeting recorded — record again to replace";
+      document.getElementById("voiceRecordStatus").textContent = "✅ Greeting recorded — tap Record again to replace";
       document.getElementById("btnStartRec").hidden = false;
       document.getElementById("btnStopRec").hidden = true;
     };
-    voiceRecorder.start();
+    voiceRecorder.start(250);
     document.getElementById("voiceRecordStatus").textContent = "🔴 Recording… (auto-stops at 15 sec)";
     document.getElementById("btnStartRec").hidden = true;
     document.getElementById("btnStopRec").hidden = false;
     voiceTimer = setTimeout(stopVoiceGreetingRecord, 15000);
   } catch (err) {
-    alert("Microphone permission was blocked or unavailable.");
+    alert("Mic blocked by browser: " + (err.message || err.name) + ". Tap ⋮ → 'Open in Chrome', or use 'Upload Audio'.");
   }
 }
 function stopVoiceGreetingRecord() {
@@ -2190,8 +2212,9 @@ function stopVoiceGreetingRecord() {
 }
 async function uploadAudioToCloudinary(blob) {
   const fd = new FormData();
-  const ext = (blob.type.includes("mp4") || blob.type.includes("aac")) ? "m4a" : "webm";
-  fd.append("file", blob, `greeting.${ext}`);
+  const named = blob.name && /\.\w{2,5}$/.test(blob.name);
+  const ext = (blob.type.includes("mp4") || blob.type.includes("aac")) ? "m4a" : blob.type.includes("ogg") ? "ogg" : blob.type.includes("mpeg") ? "mp3" : "webm";
+  fd.append("file", blob, named ? blob.name : `greeting.${ext}`);
   fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
   const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/video/upload`, { method: "POST", body: fd });
   if (!res.ok) throw new Error("Cloudinary audio upload failed.");
