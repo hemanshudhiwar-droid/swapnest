@@ -752,6 +752,16 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
 .pkg-row small { display: block; color: var(--muted); font-size: 10.5px; }
 .quote-total-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #93c5fd; flex-wrap: wrap; }
 .contact.map { background: #0f766e; }
+.ring-badge { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; margin: 0 6px 8px 0; display: inline-block; }
+.ledger { background: linear-gradient(135deg,#052e2b,#0f172a); color: white; border-radius: 16px; padding: 22px; margin-top: 40px; }
+.ledger h2 { font-size: 17px; margin-bottom: 4px; }
+.ledger p { color: #99f6e4; font-size: 11.5px; margin-bottom: 14px; }
+.ledger-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.ledger-cell { background: #ffffff12; border-radius: 11px; padding: 12px; }
+.ledger-cell strong { display: block; font-size: 20px; color: #5eead4; }
+.ledger-cell small { font-size: 10.5px; color: #cbd5e1; }
+.offline-banner { position: fixed; left: 0; right: 0; bottom: 0; background: #92400e; color: white; text-align: center; font-size: 12px; font-weight: 700; padding: 9px; z-index: 90; }
+.done-listing-btn { background: #dcfce7; color: #166534; }
 </style>
 </head>
 <body>
@@ -900,6 +910,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
   </section>
 </main>
 
+<div class="container"><section class="ledger" id="impactLedger"></section></div>
+<div class="offline-banner" id="offlineBanner" hidden>📴 Offline mode — showing your last saved listings</div>
 <footer>
   <div class="container footer-inner">
     <div>
@@ -1043,6 +1055,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
         <div class="form-group">
           <label id="lblDesc">Description *</label>
           <textarea id="inDesc" required maxlength="1200" placeholder="Describe details..." oninput="updateLivePreview()"></textarea>
+          <button type="button" class="btn btn-outline" id="speakPostBtn" style="margin-top:6px;" onclick="speakToPost()">🎙️ Bolkar Likhein (Speak details)</button>
+          <small>Say e.g. "Class 11 physics ki kitab, 300 rupaye" — we fill the form for you.</small>
         </div>
 
         <!-- SERVICE-ONLY FIELDS -->
@@ -1322,6 +1336,112 @@ function startVoiceSearch() {
   recognition.start();
 }
 
+// --- OFFLINE-FIRST CACHE (IndexedDB) ---
+function idbOpen() {
+  return new Promise((res, rej) => {
+    if (!window.indexedDB) return rej();
+    const r = indexedDB.open("swapnest", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbPut(rows) {
+  try { const db = await idbOpen(); db.transaction("kv", "readwrite").objectStore("kv").put(rows, "listings"); } catch (e) {}
+}
+async function idbGet() {
+  try {
+    const db = await idbOpen();
+    return await new Promise(res => {
+      const r = db.transaction("kv").objectStore("kv").get("listings");
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  } catch (e) { return null; }
+}
+window.addEventListener("online", () => loadListings());
+window.addEventListener("offline", () => { document.getElementById("offlineBanner").hidden = false; });
+
+// --- 3-WAY BARTER RING DETECTION (directed graph: A wants B's item) ---
+let barterEdges = new Map(), ringIds = new Set();
+function buildBarterGraph() {
+  const pool = allListings.filter(x => (x.listing_type || "product") === "product" && !getMeta(x).completed && getMeta(x).barterWant);
+  const have = new Map(pool.map(x => [x.id, tokenizeText(`${x.title} ${x.description}`)]));
+  barterEdges = new Map();
+  pool.forEach(a => {
+    const want = tokenizeText(getMeta(a).barterWant);
+    barterEdges.set(a.id, pool.filter(b => b.id !== a.id && b.owner_id !== a.owner_id && isStrongMatch(want, have.get(b.id))).map(b => b.id));
+  });
+  ringIds = new Set();
+  barterEdges.forEach((outs, a) => outs.forEach(b => (barterEdges.get(b) || []).forEach(c => {
+    if (c !== a && (barterEdges.get(c) || []).includes(a)) {
+      const o = new Set([a, b, c].map(id => allListings.find(x => x.id === id).owner_id));
+      if (o.size === 3) { ringIds.add(a); ringIds.add(b); ringIds.add(c); }
+    }
+  })));
+}
+function findBarterRings(item) {
+  const rings = [];
+  (barterEdges.get(item.id) || []).forEach(b => (barterEdges.get(b) || []).forEach(c => {
+    if (c !== item.id && (barterEdges.get(c) || []).includes(item.id)) {
+      const ids = [item.id, b, c], owners = new Set(ids.map(id => allListings.find(x => x.id === id).owner_id));
+      if (owners.size === 3) rings.push(ids.map(id => allListings.find(x => x.id === id)));
+    }
+  }));
+  return rings.slice(0, 2);
+}
+
+// --- COMPLETED SWAPS & IMPACT LEDGER (indicative estimates) ---
+const IMPACT = { Electronics: [25, 1.5], Vehicles: [90, 8], Fashion: [10, 0.3], Furniture: [30, 5], Books: [2.5, 0.5], Other: [5, 0.5] };
+function renderLedger() {
+  const done = allListings.filter(x => getMeta(x).completed && (x.listing_type || "product") === "product");
+  let co2 = 0, waste = 0;
+  done.forEach(x => { const f = IMPACT[x.category] || IMPACT.Other; co2 += f[0]; waste += f[1]; });
+  const imgs = allListings.filter(x => x.image && !String(x.image).includes("placehold.co")).length;
+  const cell = (v, l) => `<div class="ledger-cell"><strong>${v}</strong><small>${l}</small></div>`;
+  document.getElementById("impactLedger").innerHTML = `
+    <h2>🌱 Dhamtari Impact Ledger</h2>
+    <p>Indicative estimates from completed swaps &amp; compressed uploads across the district.</p>
+    <div class="ledger-grid">
+      ${cell(done.length, "Items re-homed (swaps/sales)")}
+      ${cell(Math.round(co2) + " kg", "CO₂ avoided (est.)")}
+      ${cell(waste.toFixed(1) + " kg", "E-waste &amp; landfill avoided (est.)")}
+      ${cell(Math.round(imgs * 4.8) + " MB", "Mobile data saved by compression")}
+      ${cell(ringIds.size, "Listings in 3-way barter rings")}
+    </div>`;
+}
+async function markDone(id) {
+  const item = allListings.find(x => x.id === id && currentUser && x.owner_id === currentUser.id);
+  if (!item || !confirm("Mark this listing as done (sold / swapped)? It will leave the public feed.")) return;
+  const meta = { ...getMeta(item), completed: true, completedAt: new Date().toISOString() };
+  const { error } = await sb.from("listings").update({ listing_meta_json: meta }).eq("id", id);
+  if (error) return alert("Could not update: " + error.message);
+  await loadListings();
+  openMyListings();
+}
+
+// --- SPEAK-TO-POST (Hindi / Chhattisgarhi voice fills the form) ---
+function speakToPost() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("Voice input works in Chrome / Edge on Android.");
+  const btn = document.getElementById("speakPostBtn");
+  const rec = new SR();
+  rec.lang = "hi-IN";
+  btn.textContent = "🔴 Listening…";
+  rec.onresult = e => {
+    const said = e.results[0][0].transcript.trim();
+    const desc = document.getElementById("inDesc");
+    desc.value = (desc.value ? desc.value + " " : "") + said;
+    const title = document.getElementById("inTitle");
+    if (!title.value) title.value = said.split(/\s+/).slice(0, 6).join(" ").slice(0, 80);
+    const m = said.match(/(\d[\d,]*)\s*(?:rupaye|rupay|rupees|rs|रुपये|रुपए|रूपये)/i) || said.match(/(?:₹|rs\.?)\s*(\d[\d,]*)/i);
+    if (m) document.getElementById("inPrice").value = Number(m[1].replace(/,/g, ""));
+    updateLivePreview();
+  };
+  rec.onend = rec.onerror = () => { btn.textContent = "🎙️ Bolkar Likhein (Speak details)"; };
+  rec.start();
+}
+
 // --- SMART SEARCH: live suggestions, clear, quick chips ---
 function hideSuggestions() {
   const box = document.getElementById("searchSuggestions");
@@ -1458,7 +1578,7 @@ function findCircularMatches(item) {
   const wantTokens = tokenizeText(meta.barterWant || "");
 
   return allListings.filter(other => {
-    if (other.id === item.id) return false;
+    if (other.id === item.id || getMeta(other).completed) return false;
 
     const otherType = other.listing_type || "product";
     const otherMeta = getMeta(other);
@@ -1630,11 +1750,22 @@ async function loadListings() {
     .select("*")
     .order("created_at", { ascending: false });
 
+  let offline = false;
+  let rows = data;
   if (error) {
-    document.getElementById("feedGrid").innerHTML = `<div class="empty">Could not load listings: ${esc(error.message)}</div>`;
-    return;
+    rows = await idbGet();
+    if (!rows) {
+      document.getElementById("feedGrid").innerHTML = `<div class="empty">Could not load listings: ${esc(error.message)}</div>`;
+      return;
+    }
+    offline = true;
+  } else {
+    idbPut(rows || []);
   }
-  allListings = data || [];
+  document.getElementById("offlineBanner").hidden = !offline;
+  allListings = rows || [];
+  buildBarterGraph();
+  renderLedger();
   updateCircularMatchBanner();
   renderActiveFeed();
 
@@ -1727,7 +1858,7 @@ function renderProductCardHTML(p) {
         </div>
       </div>
       <div class="product-info">
-        ${matches.length ? `<span class="match-badge">✨ ${matches.length} Demand Match Found!</span>` : ""}
+        ${ringIds.has(p.id) ? `<span class="ring-badge">🔄 3-Way Barter Ring</span>` : ""}${matches.length ? `<span class="match-badge">✨ ${matches.length} Demand Match Found!</span>` : ""}
         <h3>${esc(p.title)}</h3>
         <div class="price">${dealMode === "barter" ? "Exchange / Swap" : `₹${Number(p.price).toLocaleString("en-IN")}`}</div>
         ${meta.barterWant ? `<div class="barter-want"><strong>Wants:</strong> ${esc(meta.barterWant)}</div>` : ""}
@@ -1776,7 +1907,7 @@ function renderActiveFeed() {
   const expandedTokens = expandBilingualQuery(rawQuery);
   const barterOnly = document.getElementById("barterOnlyToggle")?.checked;
 
-  const modeItems = allListings.filter(item => (item.listing_type || "product") === appMode);
+  const modeItems = allListings.filter(item => (item.listing_type || "product") === appMode && !getMeta(item).completed);
 
   const filtered = modeItems.filter(item => {
     const meta = getMeta(item);
@@ -2257,6 +2388,13 @@ function showDetails(id) {
           <strong>🔄 Circular Match Found:</strong> Matches "${esc(matches[0].title)}" (${esc(matches[0].seller)})!
         </div>`
       : "";
+    const rings = findBarterRings(item);
+    const ringHtml = rings.length
+      ? `<div style="background:#f5f3ff;border:1px solid #c4b5fd;padding:10px 12px;border-radius:9px;margin:12px 0;font-size:12px;color:#4c1d95;">
+          <strong>🔄 3-Way Barter Ring:</strong> a direct swap isn't possible, but a ring closes —<br>
+          ${rings.map(r => r.map(x => `${esc(x.seller)} (${esc(x.title)})`).join(" → ") + " → back to you").join("<br>")}
+        </div>`
+      : "";
 
     box.innerHTML = `
       <button class="close" onclick="closeModal('detailsModal')">×</button>
@@ -2266,6 +2404,7 @@ function showDetails(id) {
       <div class="price">${dealMode === "barter" ? "Barter / Exchange Only" : `₹${Number(item.price).toLocaleString("en-IN")}`}</div>
       ${meta.barterWant ? `<div class="barter-want"><strong>Looking in Exchange for:</strong> ${esc(meta.barterWant)}</div>` : ""}
       ${matchHtml}
+      ${ringHtml}
       <p style="font-size:13px;line-height:1.75;color:#64748b">${esc(item.description)}</p>
       <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
       <p style="font-size:12.5px;margin-bottom:6px"><strong>Posted by:</strong> ${esc(item.seller)}</p>
@@ -2503,6 +2642,7 @@ function openMyListings() {
           <p>₹${Number(item.price).toLocaleString("en-IN")} · ${esc(item.category)} · ${esc(item.location)}</p>
         </div>
         <div class="my-listing-actions">
+          ${getMeta(item).completed ? `<span class="chip">✔ Done</span>` : `<button class="done-listing-btn" onclick="markDone(${Number(item.id)})">✅ Done</button>`}
           <button class="edit-listing-btn" onclick="editItem(${Number(item.id)})">Edit</button>
           <button class="delete-listing-btn" onclick="deleteItem(${Number(item.id)})">Delete</button>
         </div>
