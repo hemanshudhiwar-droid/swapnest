@@ -783,6 +783,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
 .price-flag.good { background: #dcfce7; color: #166534; }
 .price-flag.warn { background: #fef3c7; color: #92400e; }
 .price-flag.bad { background: #fee2e2; color: #991b1b; }
+.pkg-edit-row { display: grid; grid-template-columns: 1.2fr 0.7fr 1.2fr auto; gap: 6px; align-items: center; }
+@media (max-width: 640px) { .pkg-edit-row { grid-template-columns: 1fr 1fr; } .pkg-edit-row input:nth-child(3) { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -1117,9 +1119,11 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
             </div>
           </div>
           <div class="form-group">
-            <label>Interactive Quote Packages &amp; Add-Ons</label>
-            <textarea id="inPackages" rows="3" maxlength="700" oninput="updateLivePreview()" placeholder="Basic PA Setup | 4000 | 2 Dev Audio Tops + 2 Mics&#10;Mid-Size DJ Party | 8000 | 2 Tops + 2 Dual Bass + Mixer&#10;LED Par Lights (4 Units) | 1200 | RGBW Stage Wash"></textarea>
-            <small>Format: <code>Package Name | Price | Short Details</code> (one per line, max 8). Customers can tick items to get an instant quote!</small>
+            <label>Interactive Quote Packages &amp; Add-Ons (Optional)</label>
+            <div id="pkgRowsContainer" style="display:grid;gap:8px;margin-bottom:8px;"></div>
+            <button type="button" class="btn btn-light" onclick="addPackageRow()">+ Add Package / Add-On</button>
+            <textarea id="inPackages" hidden></textarea>
+            <small>Add up to 8 packages or extra items. Customers can tick boxes to calculate an instant WhatsApp quote.</small>
           </div>
           <div class="form-group">
             <label>15-Sec Voice Greeting / Audio Intro ("Sun Kar Book Karein")</label>
@@ -2238,6 +2242,38 @@ document.getElementById("inPortfolioFiles").addEventListener("change", e => {
   updateLivePreview();
 });
 
+// --- PACKAGE ROW EDITOR ---
+function addPackageRow(name = "", price = "", details = "") {
+  const box = document.getElementById("pkgRowsContainer");
+  if (box.children.length >= 8) return alert("Maximum 8 packages allowed.");
+  const row = document.createElement("div");
+  row.className = "pkg-edit-row";
+  row.innerHTML = `
+    <input type="text" maxlength="60" placeholder="Package name (e.g. Basic DJ)" value="${esc(name)}" oninput="syncPackageText()">
+    <input type="number" min="1" placeholder="Price ₹" value="${esc(price)}" oninput="syncPackageText()">
+    <input type="text" maxlength="100" placeholder="Details (e.g. 2 Tops + Mic)" value="${esc(details)}" oninput="syncPackageText()">
+    <button type="button" class="delete-listing-btn" style="padding:9px 10px;border:0;border-radius:7px;" onclick="this.parentElement.remove();syncPackageText();" title="Remove">✕</button>
+  `;
+  box.appendChild(row);
+  syncPackageText();
+}
+
+function syncPackageText() {
+  const lines = [...document.getElementById("pkgRowsContainer").children].map(row => {
+    const [n, p, d] = [...row.querySelectorAll("input")].map(i => i.value.replace(/\|/g, " ").trim());
+    return (n && p) ? `${n} | ${p}${d ? " | " + d : ""}` : "";
+  }).filter(Boolean);
+  document.getElementById("inPackages").value = lines.join("\n");
+  updateLivePreview();
+}
+
+function loadPackageRows(list) {
+  const box = document.getElementById("pkgRowsContainer");
+  box.innerHTML = "";
+  const items = Array.isArray(list) && list.length ? list : [{ name: "", price: "", details: "" }];
+  items.forEach(p => addPackageRow(p.name || "", p.price || "", p.details || ""));
+}
+
 // --- QUOTE PACKAGES ---
 function parsePackages(text) {
   return String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 8).map(line => {
@@ -2381,6 +2417,7 @@ function openBuilder(defaultType = appMode) {
   document.getElementById("voiceRecordStatus").textContent = "Record a quick Hindi/Chhattisgarhi greeting";
   document.getElementById("btnStartRec").hidden = false;
   document.getElementById("btnStopRec").hidden = true;
+  loadPackageRows([]);
   document.getElementById("builderTitle").textContent = "Post on SWAPNEST";
   document.getElementById("typeToggleRow").hidden = false;
   document.getElementById("inSeller").value = currentUser?.user_metadata?.name || "";
@@ -2836,7 +2873,7 @@ function editItem(id) {
     document.getElementById("inBookedDates").value = meta.bookedDates || "";
     document.getElementById("inCoverageCluster").value = meta.coverageCluster || "Kurud & Dhamtari District";
     document.getElementById("inMapsUrl").value = meta.mapsUrl || "";
-    document.getElementById("inPackages").value = packagesToText(meta.packages);
+    loadPackageRows(meta.packages);
     setVoicePreview(existingMedia.voice);
     document.getElementById("voiceRecordStatus").textContent = existingMedia.voice ? "🎧 Existing greeting — record again to replace" : "Record a quick Hindi/Chhattisgarhi greeting";
     document.getElementById("btnStartRec").hidden = false;
