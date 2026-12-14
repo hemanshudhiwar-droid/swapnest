@@ -1138,6 +1138,7 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
                 <label class="btn btn-light" style="margin:0;cursor:pointer;">📁 Upload Audio
                   <input type="file" id="inVoiceFile" accept="audio/*" hidden onchange="handleVoiceFileUpload(this)">
                 </label>
+                <button type="button" class="delete-listing-btn" id="btnDeleteVoice" hidden style="border:0;border-radius:9px;padding:10px 12px;font-weight:700;font-size:12px;" onclick="deleteVoiceGreeting()">🗑️ Delete</button>
               </div>
             </div>
             <audio id="voiceGreetingPreview" controls hidden style="width:100%;margin-top:8px;height:34px;"></audio>
@@ -1943,6 +1944,7 @@ function renderServiceCardHTML(biz, isPreview = false) {
         ${meta.coverageCluster ? `<span class="cluster-pill">📍 ${esc(meta.coverageCluster)}</span>` : ""}
         <div class="chips">${chips}</div>
         ${voiceUrl ? `<div class="audio-mini-player">🎧 Sun kar book karein <audio controls preload="none" src="${esc(voiceUrl)}"></audio></div>` : ""}
+        ${isPreview ? "" : `<button type="button" class="btn btn-light" style="width:100%;margin-bottom:12px;" onclick="speakServiceIntro(${Number(biz.id)})">🔊 Listen to AI Intro</button>`}
         <div class="biz-bottom">
           <div class="biz-rate">
             ₹${Number(biz.price || 0).toLocaleString("en-IN")}
@@ -2274,6 +2276,21 @@ function loadPackageRows(list) {
   items.forEach(p => addPackageRow(p.name || "", p.price || "", p.details || ""));
 }
 
+// --- AI VOICE READER (text-to-speech service intro) ---
+function speakServiceIntro(id) {
+  if (!("speechSynthesis" in window)) {
+    return alert("AI Voice Reader is supported in Chrome / Edge / Android browsers.");
+  }
+  const biz = allListings.find(x => x.id === id);
+  if (!biz) return;
+  window.speechSynthesis.cancel();
+  const introText = `${biz.title}, ${biz.category} in ${biz.location}. Starting at rupees ${biz.price}. ${biz.description || ""}`.slice(0, 260);
+  const utter = new SpeechSynthesisUtterance(introText);
+  utter.lang = voiceLang || "hi-IN";
+  utter.rate = 0.96;
+  window.speechSynthesis.speak(utter);
+}
+
 // --- QUOTE PACKAGES ---
 function parsePackages(text) {
   return String(text || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 8).map(line => {
@@ -2311,6 +2328,32 @@ function setVoicePreview(url) {
   const a = document.getElementById("voiceGreetingPreview");
   a.src = url || "";
   a.hidden = !url;
+  const delBtn = document.getElementById("btnDeleteVoice");
+  if (delBtn) delBtn.hidden = !url;
+}
+
+function deleteVoiceGreeting() {
+  // If a recording is still running, discard it instead of letting onstop restore the preview
+  if (voiceRecorder && voiceRecorder.state !== "inactive") {
+    const r = voiceRecorder;
+    clearTimeout(voiceTimer);
+    r.onstop = () => r.stream.getTracks().forEach(t => t.stop());
+    r.stop();
+    document.getElementById("btnStartRec").hidden = false;
+    document.getElementById("btnStopRec").hidden = true;
+  }
+  voiceChunks = [];
+  mediaFiles.voice = null;
+  existingMedia.voice = "";
+  if (voicePreviewUrl) {
+    URL.revokeObjectURL(voicePreviewUrl);
+    voicePreviewUrl = "";
+  }
+  const fileIn = document.getElementById("inVoiceFile");
+  if (fileIn) fileIn.value = "";
+  setVoicePreview("");
+  document.getElementById("voiceRecordStatus").textContent = "Record a quick Hindi/Chhattisgarhi greeting";
+  updateLivePreview();
 }
 function handleVoiceFileUpload(input) {
   const file = input.files?.[0];
