@@ -646,7 +646,17 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
 .gallery button { border: 0; padding: 0; background: #e2e8f0; border-radius: 11px; overflow: hidden; height: 130px; }
 .gallery img { width: 100%; height: 100%; object-fit: cover; }
 
-.details-image { width: 100%; height: 220px; object-fit: cover; border-radius: 10px; margin-bottom: 14px; }
+.details-image {
+  width: 100%;
+  max-height: 360px;
+  height: auto;
+  object-fit: contain;
+  background: #0f172a;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  cursor: zoom-in;
+  display: block;
+}
 .contact-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .contact-actions a, .contact-actions button {
   flex: 1;
@@ -769,6 +779,10 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
 .ledger-cell small { font-size: 10.5px; color: #cbd5e1; }
 .offline-banner { position: fixed; left: 0; right: 0; bottom: 0; background: #92400e; color: white; text-align: center; font-size: 12px; font-weight: 700; padding: 9px; z-index: 90; }
 .done-listing-btn { background: #dcfce7; color: #166534; }
+.price-flag { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 6px; padding: 3px 7px; margin-bottom: 6px; }
+.price-flag.good { background: #dcfce7; color: #166534; }
+.price-flag.warn { background: #fef3c7; color: #92400e; }
+.price-flag.bad { background: #fee2e2; color: #991b1b; }
 </style>
 </head>
 <body>
@@ -819,7 +833,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
                aria-label="Bilingual Smart Search"
                oninput="handleSearchInput()" onfocus="handleSearchInput()">
         <button type="button" class="clear-search-btn" id="clearSearchBtn" hidden onclick="clearSearch()" title="Clear search">✕</button>
-        <button type="button" class="voice-btn" id="voiceSearchBtn" title="Speak in Hindi, Chhattisgarhi, or English" onclick="startVoiceSearch()">🎙️</button>
+        <button type="button" class="voice-btn" id="voiceLangBtn" title="Switch Voice Language (English / Hindi)" onclick="toggleVoiceLang()" style="font-size:11.5px;font-weight:800;width:44px;">EN</button>
+        <button type="button" class="voice-btn" id="voiceSearchBtn" title="Speak to Search" onclick="startVoiceSearch()">🎙️</button>
         <button type="button" class="search-submit" onclick="hideSuggestions(); renderActiveFeed();">Search</button>
       </div>
       <div class="search-suggestions" id="searchSuggestions" hidden></div>
@@ -1026,7 +1041,8 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
         <div class="two-col">
           <div class="form-group">
             <label id="lblPrice">Price (INR) *</label>
-            <input id="inPrice" type="number" required min="0" max="100000000" placeholder="500" oninput="updateLivePreview()">
+            <input id="inPrice" type="number" required min="0" max="100000000" placeholder="500" oninput="updateLivePreview(); updatePriceCheck()">
+            <small id="priceCheck"></small>
           </div>
           <div class="form-group">
             <label>Category *</label>
@@ -1062,7 +1078,10 @@ footer p { color: #94a3b8; font-size: 12px; margin-top: 8px; }
         <div class="form-group">
           <label id="lblDesc">Description *</label>
           <textarea id="inDesc" required maxlength="1200" placeholder="Describe details..." oninput="updateLivePreview()"></textarea>
-          <button type="button" class="btn btn-outline" id="speakPostBtn" style="margin-top:6px;" onclick="speakToPost()">🎙️ Bolkar Likhein (Speak details)</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" class="btn btn-light" id="speakPostBtn" onclick="speakToPost()">🎙️ Speak Details (EN)</button>
+            <button type="button" class="btn btn-light" id="speakLangSwitch" onclick="toggleVoiceLang()">🌐 Switch to Hindi (हिन्दी)</button>
+          </div>
           <small>Say e.g. "Class 11 physics ki kitab, 300 rupaye" — we fill the form for you.</small>
         </div>
 
@@ -1324,27 +1343,105 @@ function expandBilingualQuery(rawQuery) {
   return Array.from(expanded);
 }
 
+let voiceLang = "en-IN"; // "en-IN" (Indian English) or "hi-IN" (Hindi)
+
+function toggleVoiceLang() {
+  voiceLang = voiceLang === "en-IN" ? "hi-IN" : "en-IN";
+  const isEn = voiceLang === "en-IN";
+  const navBtn = document.getElementById("voiceLangBtn");
+  if (navBtn) navBtn.textContent = isEn ? "EN" : "हिं";
+  const postBtn = document.getElementById("speakPostBtn");
+  if (postBtn) postBtn.textContent = isEn ? "🎙️ Speak Details (EN)" : "🎙️ बोलकर लिखें (हिन्दी)";
+  const swBtn = document.getElementById("speakLangSwitch");
+  if (swBtn) swBtn.textContent = isEn ? "🌐 Switch to Hindi (हिन्दी)" : "🌐 Switch to English (EN)";
+}
+
 function startVoiceSearch() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SpeechRec) {
-    return alert("Voice search is supported in Chrome / Edge / Android browsers.");
-  }
+  if (!SpeechRec) return alert("Voice search is supported in Chrome / Edge / Android browsers.");
   const btn = document.getElementById("voiceSearchBtn");
   const recognition = new SpeechRec();
-  recognition.lang = "hi-IN"; // Hindi model also catches most Chhattisgarhi words
+  recognition.lang = voiceLang;
   recognition.interimResults = false;
   recognition.maxAlternatives = 1;
 
   btn.classList.add("listening");
   recognition.onresult = event => {
-    const spoken = event.results[0][0].transcript;
-    document.getElementById("searchInput").value = spoken;
+    document.getElementById("searchInput").value = event.results[0][0].transcript;
     handleSearchInput();
   };
   recognition.onerror = () => btn.classList.remove("listening");
   recognition.onend = () => btn.classList.remove("listening");
   recognition.start();
 }
+
+// --- AI LAYER 1: TF-IDF + COSINE SIMILARITY (client-side vector-space NLP) ---
+let tfidf = { idf: new Map(), vecs: new Map() };
+function weighTokens(tokens, idf) {
+  const tf = new Map();
+  tokens.forEach(w => tf.set(w, (tf.get(w) || 0) + 1));
+  const v = new Map();
+  let n = 0;
+  tf.forEach((c, w) => { const x = (1 + Math.log(c)) * (idf.get(w) || 1.7); v.set(w, x); n += x * x; });
+  v.norm = Math.sqrt(n) || 1;
+  return v;
+}
+function buildTfidf() {
+  const docs = allListings.map(x => ({ id: x.id, t: tokenizeText(`${x.title} ${x.title} ${x.category} ${x.description}`) }));
+  const df = new Map();
+  docs.forEach(d => new Set(d.t).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+  const N = docs.length, idf = new Map();
+  df.forEach((c, w) => idf.set(w, Math.log((N + 1) / (c + 1)) + 1));
+  tfidf = { idf, vecs: new Map(docs.map(d => [d.id, weighTokens(d.t, idf)])) };
+}
+function cosineSim(a, b) {
+  if (!a || !b) return 0;
+  const [sm, lg] = a.size <= b.size ? [a, b] : [b, a];
+  let dot = 0;
+  sm.forEach((x, w) => { const y = lg.get(w); if (y) dot += x * y; });
+  return dot / (a.norm * b.norm);
+}
+function matchPct(a, b) { return Math.round(100 * cosineSim(tfidf.vecs.get(a.id), tfidf.vecs.get(b.id))); }
+function queryVec(raw) { return weighTokens(tokenizeText(expandBilingualQuery(raw).join(" ")), tfidf.idf); }
+
+// --- AI LAYER 2: PRICE ANOMALY DETECTOR (scores asking price vs exponential-decay fair value) ---
+const DECAY_K = { Books: 0.025, Furniture: 0.018, Vehicles: 0.022, Electronics: 0.042, Fashion: 0.045, Other: 0.03 };
+const COND_C = { "New": 0.92, "Like New": 0.85, "Good": 0.72, "Used": 0.55 };
+function fairPriceMid(mrp, months, cat, cond) {
+  return Math.max(20, Math.round(mrp * Math.exp(-(DECAY_K[cat] || 0.03) * months) * (COND_C[cond] || 0.75)));
+}
+function priceVerdict(price, mrp, months, cat, cond) {
+  if (!(price >= 0) || !(mrp > 0) || !(months >= 0)) return null;
+  const fair = fairPriceMid(mrp, months, cat, cond);
+  const r = price / fair, dev = Math.round((r - 1) * 100);
+  if (r < 0.5) return { cls: "bad", text: `🚩 Suspiciously low (${Math.abs(dev)}% below fair ₹${fair})` };
+  if (r < 0.9) return { cls: "good", text: `💰 Good deal (${Math.abs(dev)}% below fair ₹${fair})` };
+  if (r <= 1.1) return { cls: "good", text: `✅ Fair price (≈ ₹${fair})` };
+  if (r <= 1.35) return { cls: "warn", text: `⚠️ Slightly high (+${dev}% vs fair ₹${fair})` };
+  return { cls: "bad", text: `🚩 Overpriced (+${dev}% vs fair ₹${fair})` };
+}
+function priceFlagHtml(p) {
+  const m = getMeta(p);
+  if ((p.listing_type || "product") !== "product" || m.dealMode === "barter" || !(m.mrp > 0)) return "";
+  const v = priceVerdict(Number(p.price), m.mrp, m.ageMonths || 0, p.category, p.condition);
+  return v ? `<div class="price-flag ${v.cls}">${v.text}</div>` : "";
+}
+function updatePriceCheck() {
+  const el = document.getElementById("priceCheck");
+  if (!el) return;
+  const v = formType === "product" ? priceVerdict(
+    Number(document.getElementById("inPrice").value),
+    Number(document.getElementById("estMrp").value),
+    Number(document.getElementById("estMonths").value || 0),
+    document.getElementById("inCategory").value,
+    document.getElementById("inConditionSelect").value) : null;
+  el.innerHTML = v ? `<span class="price-flag ${v.cls}">${v.text}</span>` : "";
+}
+["estMrp", "estMonths", "inCategory", "inConditionSelect"].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", updatePriceCheck);
+  el.addEventListener("change", updatePriceCheck);
+});
 
 // --- OFFLINE-FIRST CACHE (IndexedDB) ---
 function idbOpen() {
@@ -1436,7 +1533,7 @@ function speakToPost() {
   if (!SR) return alert("Voice input works in Chrome / Edge on Android.");
   const btn = document.getElementById("speakPostBtn");
   const rec = new SR();
-  rec.lang = "hi-IN";
+  rec.lang = voiceLang;
   btn.textContent = "🔴 Listening…";
   rec.onresult = e => {
     const said = e.results[0][0].transcript.trim();
@@ -1447,8 +1544,11 @@ function speakToPost() {
     const m = said.match(/(\d[\d,]*)\s*(?:rupaye|rupay|rupees|rs|रुपये|रुपए|रूपये)/i) || said.match(/(?:₹|rs\.?)\s*(\d[\d,]*)/i);
     if (m) document.getElementById("inPrice").value = Number(m[1].replace(/,/g, ""));
     updateLivePreview();
+    updatePriceCheck();
   };
-  rec.onend = rec.onerror = () => { btn.textContent = "🎙️ Bolkar Likhein (Speak details)"; };
+  rec.onend = rec.onerror = () => {
+    btn.textContent = voiceLang === "en-IN" ? "🎙️ Speak Details (EN)" : "🎙️ बोलकर लिखें (हिन्दी)";
+  };
   rec.start();
 }
 
@@ -1581,6 +1681,11 @@ function isStrongMatch(sourceTokens, targetTokens) {
 }
 
 function findCircularMatches(item) {
+  const found = findCircularMatchesRaw(item), v = tfidf.vecs.get(item.id);
+  return v ? found.sort((a, b) => cosineSim(v, tfidf.vecs.get(b.id)) - cosineSim(v, tfidf.vecs.get(a.id))) : found;
+}
+
+function findCircularMatchesRaw(item) {
   const type = item.listing_type || "product";
   const meta = getMeta(item);
   // Only match on Title + Description (NOT generic Category)
@@ -1775,6 +1880,7 @@ async function loadListings() {
   document.getElementById("offlineBanner").hidden = !offline;
   allListings = rows || [];
   buildBarterGraph();
+  buildTfidf();
   renderLedger();
   updateCircularMatchBanner();
   renderActiveFeed();
@@ -1868,9 +1974,10 @@ function renderProductCardHTML(p) {
         </div>
       </div>
       <div class="product-info">
-        ${ringIds.has(p.id) ? `<span class="ring-badge">🔄 3-Way Barter Ring</span>` : ""}${matches.length ? `<span class="match-badge">✨ ${matches.length} Demand Match Found!</span>` : ""}
+        ${ringIds.has(p.id) ? `<span class="ring-badge">🔄 3-Way Barter Ring</span>` : ""}${matches.length ? `<span class="match-badge">✨ ${matches.length} Demand Match Found!${matchPct(p, matches[0]) ? ` · ${matchPct(p, matches[0])}% AI similarity` : ""}</span>` : ""}
         <h3>${esc(p.title)}</h3>
         <div class="price">${dealMode === "barter" ? "Exchange / Swap" : `₹${Number(p.price).toLocaleString("en-IN")}`}</div>
+        ${priceFlagHtml(p)}
         ${meta.barterWant ? `<div class="barter-want"><strong>Wants:</strong> ${esc(meta.barterWant)}</div>` : ""}
         <div class="product-meta">
           <span>${esc(p.location)}</span>
@@ -1935,6 +2042,10 @@ function renderActiveFeed() {
     );
   });
 
+  if (rawQuery.trim() && tfidf.vecs.size) {
+    const qv = queryVec(rawQuery);
+    filtered.sort((a, b) => cosineSim(qv, tfidf.vecs.get(b.id)) - cosineSim(qv, tfidf.vecs.get(a.id)));
+  }
   document.getElementById("resultCount").textContent = `Showing ${filtered.length} result(s)`;
   const grid = document.getElementById("feedGrid");
 
@@ -1972,7 +2083,7 @@ document.getElementById("serviceCategories").addEventListener("click", e => {
 });
 
 // --- IMAGE COMPRESSION (~150 KB WEBP) & CLOUDINARY ---
-async function compressImage(file, maxWidth = 1280, targetBytes = 150 * 1024) {
+async function compressImage(file, maxWidth = 1400, targetBytes = 220 * 1024) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.src = URL.createObjectURL(file);
@@ -1994,7 +2105,7 @@ async function compressImage(file, maxWidth = 1280, targetBytes = 150 * 1024) {
       canvas.getContext("2d").drawImage(img, 0, 0, width, height);
 
       const toBlob = q => new Promise(res => canvas.toBlob(res, "image/webp", q));
-      let quality = 0.78;
+      let quality = 0.85;
       let blob = await toBlob(quality);
       while (blob && blob.size > targetBytes && quality > 0.35) {
         quality -= 0.1;
@@ -2319,6 +2430,8 @@ document.getElementById("listingForm").addEventListener("submit", async function
       const dealMode = document.getElementById("inDealMode").value;
       const barterWant = document.getElementById("inBarterWant").value.trim();
       metaJson = { dealMode, barterWant };
+      const mrpIn = Number(document.getElementById("estMrp").value), ageIn = Number(document.getElementById("estMonths").value || 0);
+      if (mrpIn > 0 && ageIn >= 0) { metaJson.mrp = mrpIn; metaJson.ageMonths = ageIn; }
     } else if (formType === "demand") {
       conditionVal = document.getElementById("inDemandKind").value === "service" ? "Service Request" : "Wanted";
       metaJson = { requestType: "demand", demandKind: document.getElementById("inDemandKind").value };
@@ -2421,7 +2534,7 @@ function showDetails(id) {
 
     box.innerHTML = `
       <button class="close" onclick="closeModal('detailsModal')">×</button>
-      ${type === "product" ? `<img class="details-image" src="${esc(safeUrl(item.image) || "https://placehold.co/600x400?text=SWAPNEST")}" alt="${esc(item.title)}">` : ""}
+      ${type === "product" ? `<img class="details-image" src="${esc(safeUrl(item.image) || "https://placehold.co/600x400?text=SWAPNEST")}" alt="${esc(item.title)}" title="Tap to zoom full image" onclick="openLightbox(this.src)">` : ""}
       <div class="condition" style="position:static;display:inline-block">${esc(item.condition)}</div>
       <h2 style="margin-top:10px">${esc(item.title)}</h2>
       <div class="price">${dealMode === "barter" ? "Barter / Exchange Only" : `₹${Number(item.price).toLocaleString("en-IN")}`}</div>
@@ -2710,6 +2823,10 @@ function editItem(id) {
     document.getElementById("inConditionSelect").value = item.condition || "New";
     document.getElementById("inDealMode").value = meta.dealMode || "cash";
     document.getElementById("inBarterWant").value = meta.barterWant || "";
+    document.getElementById("estMrp").value = meta.mrp || "";
+    document.getElementById("estMonths").value = meta.ageMonths ?? "";
+    calculateFairPrice();
+    updatePriceCheck();
     toggleBarterInput();
   } else if (formType === "service") {
     document.getElementById("inRateUnit").value = meta.rateUnit || item.condition || "";
