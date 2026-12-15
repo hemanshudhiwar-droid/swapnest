@@ -2721,22 +2721,38 @@ function openQrStudio(id) {
 }
 
 function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 3) {
-  const words = String(text || "").split(/\s+/);
+  const words = String(text || "").trim().split(/\s+/);
   let line = "";
   let lineCount = 0;
   for (let i = 0; i < words.length; i++) {
     const testLine = line + words[i] + " ";
     if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+      if (lineCount >= maxLines - 1) {
+        let clipped = line.trim();
+        while (clipped.length > 3 && ctx.measureText(clipped + "…").width > maxWidth) {
+          clipped = clipped.slice(0, -1);
+        }
+        ctx.fillText(clipped + "…", x, y);
+        return;
+      }
       ctx.fillText(line.trim(), x, y);
       line = words[i] + " ";
       y += lineHeight;
       lineCount++;
-      if (lineCount >= maxLines - 1) break;
     } else {
       line = testLine;
     }
   }
   ctx.fillText(line.trim(), x, y);
+}
+
+function fitSingleLine(ctx, text, maxWidth) {
+  let s = String(text || "");
+  if (ctx.measureText(s).width <= maxWidth) return s;
+  while (s.length > 3 && ctx.measureText(s + "…").width > maxWidth) {
+    s = s.slice(0, -1);
+  }
+  return s + "…";
 }
 
 async function renderPosterCanvas(format = "poster") {
@@ -2781,52 +2797,73 @@ async function renderPosterCanvas(format = "poster") {
   ctx.font = "700 24px Inter, sans-serif";
   ctx.fillText(typeLabel, pad + 54, cardY + 118);
 
-  // Title & Price
+  // Title (auto-sized so long names fit cleanly on 2 lines)
   ctx.fillStyle = "#101827";
-  ctx.font = "800 54px Inter, sans-serif";
-  wrapCanvasText(ctx, item.title, pad + 54, cardY + 210, canvas.width - 240, 66, 2);
+  const titleFontSize = String(item.title || "").length > 26 ? 44 : 52;
+  ctx.font = `800 ${titleFontSize}px Inter, sans-serif`;
+  wrapCanvasText(ctx, item.title, pad + 54, cardY + 205, canvas.width - 240, titleFontSize + 12, 2);
 
   const meta = getMeta(item);
   const priceText = meta.dealMode === "barter"
     ? "BARTER / EXCHANGE OFFER"
     : `₹${Number(item.price || 0).toLocaleString("en-IN")} ${meta.rateUnit ? `(${meta.rateUnit})` : ""}`;
   ctx.fillStyle = "#16a34a";
-  ctx.font = "800 46px Inter, sans-serif";
-  ctx.fillText(priceText, pad + 54, cardY + 365);
+  ctx.font = "800 42px Inter, sans-serif";
+  ctx.fillText(fitSingleLine(ctx, priceText, canvas.width - 240), pad + 54, cardY + 350);
 
   ctx.fillStyle = "#334155";
-  ctx.font = "500 30px Inter, sans-serif";
-  wrapCanvasText(ctx, item.description, pad + 54, cardY + 435, canvas.width - 240, 44, isStatus ? 6 : 3);
+  ctx.font = "500 29px Inter, sans-serif";
+  wrapCanvasText(ctx, item.description, pad + 54, cardY + 415, canvas.width - 240, 42, isStatus ? 6 : 3);
 
-  // Location & Contact
+  // Footer Box
   const footerY = cardY + cardH - 320;
+  const footerX = pad + 48;
+  const footerW = canvas.width - footerX * 2;
   ctx.fillStyle = "#eff6ff";
   ctx.beginPath();
-  ctx.roundRect(pad + 48, footerY, canvas.width - (pad + 48) * 2, 265, 24);
+  ctx.roundRect(footerX, footerY, footerW, 265, 24);
   ctx.fill();
 
+  const textMaxW = footerW - 290; // Reserve right 250px for QR code
   ctx.fillStyle = "#1e3a8a";
-  ctx.font = "700 28px Inter, sans-serif";
-  ctx.fillText(`📍 ${item.location}`, pad + 82, footerY + 68);
-  ctx.fillText(`👤 ${item.seller || "SWAPNEST Member"}`, pad + 82, footerY + 120);
+  ctx.font = "700 26px Inter, sans-serif";
+  ctx.fillText(fitSingleLine(ctx, `📍 ${item.location}`, textMaxW), footerX + 30, footerY + 66);
+  ctx.fillText(fitSingleLine(ctx, `👤 ${item.seller || "SWAPNEST Member"}`, textMaxW), footerX + 30, footerY + 118);
   if (item.phone) {
-    ctx.fillText(`📞 ${item.phone}`, pad + 82, footerY + 172);
+    ctx.fillText(fitSingleLine(ctx, `📞 ${item.phone}`, textMaxW), footerX + 30, footerY + 170);
   }
   ctx.fillStyle = "#475569";
   ctx.font = "600 22px Inter, sans-serif";
-  ctx.fillText("Scan QR to view live details →", pad + 82, footerY + 225);
+  ctx.fillText("Scan QR to view live details →", footerX + 30, footerY + 225);
 
-  // Generate QR Code pointing directly to this item URL
+  // White QR Frame + QR Image (local QRCode first, reliable QR API fallback)
+  const qrSize = 210;
+  const qrX = footerX + footerW - qrSize - 26;
+  const qrY = footerY + 27;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16);
+
   const shareUrl = `${window.location.origin}${window.location.pathname}?item=${item.id}`;
-  if (window.QRCode) {
-    const qrDataUrl = await window.QRCode.toDataURL(shareUrl, { width: 220, margin: 1 });
-    const qrImg = new Image();
-    qrImg.onload = () => {
-      ctx.drawImage(qrImg, canvas.width - pad - 290, footerY + 22, 220, 220);
-    };
-    qrImg.src = qrDataUrl;
+  const drawQr = src => new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => { ctx.drawImage(img, qrX, qrY, qrSize, qrSize); resolve(true); };
+    img.onerror = () => resolve(false);
+    img.src = src;
+  });
+
+  let drawn = false;
+  if (window.QRCode?.toDataURL) {
+    try {
+      const dataUrl = await window.QRCode.toDataURL(shareUrl, { width: qrSize, margin: 1 });
+      drawn = await drawQr(dataUrl);
+    } catch {}
+  }
+  if (!drawn) {
+    await drawQr(`https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(shareUrl)}`);
   }
 }
+
 
 function downloadPosterPNG() {
   const canvas = document.getElementById("posterCanvas");
